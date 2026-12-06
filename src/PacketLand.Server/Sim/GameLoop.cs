@@ -1,18 +1,15 @@
 using System.Text.Json;
 using PacketLand.Core.Messages;
 using PacketLand.Core.Model;
-using PacketLand.Server.Engines;
 using PacketLand.Server.Net;
 
 namespace PacketLand.Server.Sim;
 
 public sealed class GameLoop{
     private readonly GameConfig _config;
-    private readonly Topology _topology;
     private readonly SessionManager _sessions;
     private readonly SnapshotDumper? _dumper;
 
-    private Dictionary<string, RoutingTable> _tables;
     private RoundPhase _phase = RoundPhase.Waiting;
     private int _ticksLeft;
     private long _tick;
@@ -20,14 +17,14 @@ public sealed class GameLoop{
 
     public GameLoop(GameConfig config, Topology topology, SessionManager sessions, SnapshotDumper? dumper = null){
         _config = config;
-        _topology = topology;
         _sessions = sessions;
         _dumper = dumper;
         Rng = new Random(config.Seed);
-        _tables = RoutingEngine.BuildAll(topology);
+        World = WorldBuilder.Build(config, topology, Rng);
     }
 
     public Random Rng { get; }
+    public World World { get; }
     public RoundPhase Phase => _phase;
     public long Tick => _tick;
 
@@ -73,7 +70,7 @@ public sealed class GameLoop{
         }
 
         try{
-            Execute(session, action, envelope);
+            World.ApplyIntent(session, role, action, envelope);
         }
         catch (Exception ex) when (ex is JsonException or InvalidDataException){
             session.SendError(ErrorCodes.BadPayload, $"Bad payload for {action}.", envelope.Seq);
@@ -82,35 +79,6 @@ public sealed class GameLoop{
 
     private static bool IsKnownAction(string action) =>
         Enum.GetValues<RoleType>().Any(r => IntentPermissions.IsAllowed(r, action));
-
-    private void Execute(PlayerSession session, string action, Envelope envelope){
-        switch (action){
-            case IntentActions.SetLinkCost:{
-                var intent = envelope.ReadPayload<SetLinkCostIntent>();
-                if (!_topology.TryGetLink(intent.LinkId, out var link) || intent.Cost is < 1 or > 20){
-                    session.SendError(ErrorCodes.OutOfRange, "Unknown link or cost outside 1..20.", envelope.Seq);
-                    return;
-                }
-                link.Cost = intent.Cost;
-                RebuildRoutes();
-                break;
-            }
-            case IntentActions.SetLinkState:{
-                var intent = envelope.ReadPayload<SetLinkStateIntent>();
-                if (!_topology.TryGetLink(intent.LinkId, out var link)){
-                    session.SendError(ErrorCodes.OutOfRange, "Unknown link.", envelope.Seq);
-                    return;
-                }
-                link.IsUp = intent.Up;
-                RebuildRoutes();
-                break;
-            }
-            default:
-                break;
-        }
-    }
-
-    private void RebuildRoutes() => _tables = RoutingEngine.BuildAll(_topology);
 
     private void AdvancePhase(){
         switch (_phase){
@@ -132,9 +100,24 @@ public sealed class GameLoop{
                 break;
 
             case RoundPhase.Running:
-                if (--_ticksLeft <= 0) _phase = RoundPhase.Ended;
+                World.Step();
+
+                if (World.Outcome is null && --_ticksLeft <= 0)
+                    World.EndRound(false, "The round timed out before the request completed.");
+
+                if (World.Outcome is { } outcome){
+                    _phase = RoundPhase.Ended;
+                    SendRoundEnd(outcome);
+                }
                 break;
         }
+    }
+
+    private void SendRoundEnd(RoundOutcome outcome){
+        var message = new RoundEndMessage(outcome.Delivered, outcome.Reason, new ScoreView(0, 0), []);
+
+        foreach (var session in _sessions.JoinedSessions())
+            session.Send(Envelope.Create(MessageTypes.RoundEnd, _tick, message));
     }
 
     private int SecondsLeft() =>
@@ -144,18 +127,26 @@ public sealed class GameLoop{
 
     private void Broadcast(){
         var round = new RoundState(_phase, SecondsLeft());
+        var sessions = _sessions.JoinedSessions();
 
-        foreach (var session in _sessions.JoinedSessions()){
+        foreach (var pending in World.DrainEvents()){
+            var message = new EventMessage(_tick, pending.Severity, pending.Text, pending.PacketId);
+            foreach (var session in sessions.Where(s => s.Role != RoleType.Attacker))
+                session.Send(Envelope.Create(MessageTypes.Event, _tick, message));
+        }
+
+        foreach (var session in sessions){
             if (session.Role is not { } role) continue;
 
-            var snapshot = SnapshotBuilder.Build(_tick, round, role, _topology, _tables, _config.TickMs);
+            var snapshot = SnapshotBuilder.Build(_tick, round, role, World);
             session.Send(Envelope.Create(MessageTypes.Snapshot, _tick, snapshot));
         }
 
         if (_dumper is not null && _tick % _config.TicksPerSecond == 0){
             foreach (var role in Enum.GetValues<RoleType>())
-                _dumper.Write(_tick, role,
-                    SnapshotBuilder.Build(_tick, round, role, _topology, _tables, _config.TickMs));
+                _dumper.Write(_tick, role, SnapshotBuilder.Build(_tick, round, role, World));
         }
+
+        World.RemoveDropped();
     }
 }
