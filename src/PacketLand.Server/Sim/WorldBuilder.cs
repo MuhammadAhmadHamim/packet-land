@@ -15,6 +15,10 @@ public static class WorldBuilder{
         world.AddRole(dns);
         world.AddNode(NodeIds.Dns, dns);
 
+        var firewall = new FirewallRole(config.TicksPerSecond);
+        world.AddRole(firewall);
+        world.AddNode(NodeIds.Firewall, firewall);
+
         world.AddRole(new RouterRole());
 
         world.AddNode(NodeIds.Web, new SimServer(config));
