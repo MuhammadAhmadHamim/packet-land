@@ -64,8 +64,9 @@ public sealed class DnsServerRole : IPlayerRole, INodeHandler, ITickable{
 
     public void ContributePanel(PanelSlot slot, World world){
         var cache = Resolver.CacheRows(world.Tick)
-            .Select(row => new DnsCacheEntry(row.Domain, row.Ip, row.TtlSeconds, Suspicious: false))
-            .ToList();
+        .Select(row => new DnsCacheEntry(
+            row.Domain, row.Ip, row.TtlSeconds, world.Security.IsFlagged(row.Domain, row.Ip)))
+        .ToList();
 
         slot.Dns = new DnsPanel(cache, Resolver.ValidationEnabled, Resolver.QueriesServed);
     }
