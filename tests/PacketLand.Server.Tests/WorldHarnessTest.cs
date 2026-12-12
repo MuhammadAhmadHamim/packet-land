@@ -1,9 +1,14 @@
+using PacketLand.Core.Messages;
+using PacketLand.Core.Model;
+using PacketLand.Server.Net;
 using PacketLand.Server.Roles;
 using PacketLand.Server.Sim;
 
 namespace PacketLand.Server.Tests;
 
 internal sealed class WorldHarness{
+    private long _seq;
+
     public WorldHarness(GameConfig? config = null){
         Config = config ?? new GameConfig();
         Topology = TopologyTests.LoadDefault();
@@ -26,5 +31,19 @@ internal sealed class WorldHarness{
             World.Step();
         }
         return done();
+    }
+
+    public List<ErrorMessage> Send(RoleType role, string action, object? payload = null){
+        var session = new PlayerSession($"T-{role}");
+        var envelope = payload is null
+            ? Envelope.Empty(MessageTypes.Intent, ++_seq, action)
+            : Envelope.Create(MessageTypes.Intent, ++_seq, payload, action);
+
+        World.Dispatch(session, role, envelope, roundRunning: true);
+
+        return session.DrainOutbound()
+            .Where(e => e.Type == MessageTypes.Error)
+            .Select(e => e.ReadPayload<ErrorMessage>())
+            .ToList();
     }
 }
