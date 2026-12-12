@@ -3,20 +3,140 @@
     "v": 1,
     "type": "WELCOME",
     "seq": 1,
-    "payload": { "playerId": "P1", "role": "Client", "tickMs": 100, "roundSeconds": 120 }
+    "payload": {
+      "playerId": "P1",
+      "role": "Client",
+      "tickMs": 100,
+      "roundSeconds": 120
+    }
   },
   {
     "v": 1,
     "type": "SNAPSHOT",
     "seq": 2,
     "payload": {
-      "tick": 1,
-      "round": { "phase": "Waiting", "secondsLeft": 0 },
-      "score": { "defenders": 0, "attacker": 0 },
-      "nodes": [],
-      "links": [],
+      "tick": 0,
+      "round": {
+        "phase": "Waiting",
+        "secondsLeft": 0
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
       "packets": [],
-      "client": { "status": "Idle", "attempts": 0 }
+      "client": {
+        "status": "Idle",
+        "attempts": 1
+      }
     }
   },
   {
@@ -24,13 +144,128 @@
     "type": "SNAPSHOT",
     "seq": 3,
     "payload": {
-      "tick": 10,
-      "round": { "phase": "Countdown", "secondsLeft": 5 },
-      "score": { "defenders": 0, "attacker": 0 },
-      "nodes": [],
-      "links": [],
+      "tick": 1,
+      "round": {
+        "phase": "Waiting",
+        "secondsLeft": 0
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
       "packets": [],
-      "client": { "status": "Idle", "attempts": 0 }
+      "client": {
+        "status": "Idle",
+        "attempts": 1
+      }
     }
   },
   {
@@ -38,13 +273,128 @@
     "type": "SNAPSHOT",
     "seq": 4,
     "payload": {
-      "tick": 60,
-      "round": { "phase": "Running", "secondsLeft": 120 },
-      "score": { "defenders": 0, "attacker": 0 },
-      "nodes": [],
-      "links": [],
+      "tick": 2,
+      "round": {
+        "phase": "Waiting",
+        "secondsLeft": 0
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
       "packets": [],
-      "client": { "status": "ResolvingDns", "attempts": 1 }
+      "client": {
+        "status": "Idle",
+        "attempts": 1
+      }
     }
   },
   {
@@ -52,13 +402,128 @@
     "type": "SNAPSHOT",
     "seq": 5,
     "payload": {
-      "tick": 65,
-      "round": { "phase": "Running", "secondsLeft": 115 },
-      "score": { "defenders": 0, "attacker": 0 },
-      "nodes": [],
-      "links": [],
+      "tick": 3,
+      "round": {
+        "phase": "Waiting",
+        "secondsLeft": 0
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
       "packets": [],
-      "client": { "status": "Handshaking", "attempts": 1 }
+      "client": {
+        "status": "Idle",
+        "attempts": 1
+      }
     }
   },
   {
@@ -66,13 +531,7673 @@
     "type": "SNAPSHOT",
     "seq": 6,
     "payload": {
-      "tick": 70,
-      "round": { "phase": "Running", "secondsLeft": 110 },
-      "score": { "defenders": 10, "attacker": 0 },
-      "nodes": [],
-      "links": [],
+      "tick": 4,
+      "round": {
+        "phase": "Waiting",
+        "secondsLeft": 0
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
       "packets": [],
-      "client": { "status": "Succeeded", "attempts": 1, "latencyMs": 40 }
+      "client": {
+        "status": "Idle",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 7,
+    "payload": {
+      "tick": 5,
+      "round": {
+        "phase": "Countdown",
+        "secondsLeft": 5
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "Idle",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 8,
+    "payload": {
+      "tick": 6,
+      "round": {
+        "phase": "Countdown",
+        "secondsLeft": 4
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "Idle",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 9,
+    "payload": {
+      "tick": 7,
+      "round": {
+        "phase": "Countdown",
+        "secondsLeft": 3
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "Idle",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 10,
+    "payload": {
+      "tick": 8,
+      "round": {
+        "phase": "Countdown",
+        "secondsLeft": 2
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "Idle",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 11,
+    "payload": {
+      "tick": 9,
+      "round": {
+        "phase": "Countdown",
+        "secondsLeft": 1
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "Idle",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 12,
+    "payload": {
+      "tick": 10,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 1,
+          "linkId": "L1",
+          "from": "CLIENT",
+          "to": "R1",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "ResolvingDns",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 13,
+    "payload": {
+      "tick": 11,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 1,
+          "linkId": "L1",
+          "from": "CLIENT",
+          "to": "R1",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "ResolvingDns",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 14,
+    "payload": {
+      "tick": 12,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 1,
+          "linkId": "L2",
+          "from": "R1",
+          "to": "R2",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "ResolvingDns",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 15,
+    "payload": {
+      "tick": 13,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 1,
+          "linkId": "L2",
+          "from": "R1",
+          "to": "R2",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "ResolvingDns",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 16,
+    "payload": {
+      "tick": 14,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 1,
+          "linkId": "L4",
+          "from": "R2",
+          "to": "FW",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "ResolvingDns",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 17,
+    "payload": {
+      "tick": 15,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 1,
+          "linkId": "L4",
+          "from": "R2",
+          "to": "FW",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "ResolvingDns",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 18,
+    "payload": {
+      "tick": 16,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 1,
+          "linkId": "L6",
+          "from": "FW",
+          "to": "WEB",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "ResolvingDns",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 19,
+    "payload": {
+      "tick": 17,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 1,
+          "linkId": "L6",
+          "from": "FW",
+          "to": "WEB",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "ResolvingDns",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 20,
+    "payload": {
+      "tick": 18,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "ResolvingDns",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 21,
+    "payload": {
+      "tick": 19,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "ResolvingDns",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 22,
+    "payload": {
+      "tick": 20,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 2,
+          "linkId": "L6",
+          "from": "WEB",
+          "to": "FW",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Handshaking",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 23,
+    "payload": {
+      "tick": 21,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 2,
+          "linkId": "L6",
+          "from": "WEB",
+          "to": "FW",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Handshaking",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 24,
+    "payload": {
+      "tick": 22,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 2,
+          "linkId": "L4",
+          "from": "FW",
+          "to": "R2",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Handshaking",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 25,
+    "payload": {
+      "tick": 23,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 2,
+          "linkId": "L4",
+          "from": "FW",
+          "to": "R2",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Handshaking",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 26,
+    "payload": {
+      "tick": 24,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 2,
+          "linkId": "L2",
+          "from": "R2",
+          "to": "R1",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Handshaking",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 27,
+    "payload": {
+      "tick": 25,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 2,
+          "linkId": "L2",
+          "from": "R2",
+          "to": "R1",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Handshaking",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 28,
+    "payload": {
+      "tick": 26,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 2,
+          "linkId": "L1",
+          "from": "R1",
+          "to": "CLIENT",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Handshaking",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 29,
+    "payload": {
+      "tick": 27,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 2,
+          "linkId": "L1",
+          "from": "R1",
+          "to": "CLIENT",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Handshaking",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 30,
+    "payload": {
+      "tick": 28,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "Handshaking",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 31,
+    "payload": {
+      "tick": 29,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "Handshaking",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 32,
+    "payload": {
+      "tick": 30,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 3,
+          "linkId": "L1",
+          "from": "CLIENT",
+          "to": "R1",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 33,
+    "payload": {
+      "tick": 31,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 3,
+          "linkId": "L1",
+          "from": "CLIENT",
+          "to": "R1",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 34,
+    "payload": {
+      "tick": 32,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 3,
+          "linkId": "L2",
+          "from": "R1",
+          "to": "R2",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 35,
+    "payload": {
+      "tick": 33,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 3,
+          "linkId": "L2",
+          "from": "R1",
+          "to": "R2",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 36,
+    "payload": {
+      "tick": 34,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 3,
+          "linkId": "L4",
+          "from": "R2",
+          "to": "FW",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 37,
+    "payload": {
+      "tick": 35,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 3,
+          "linkId": "L4",
+          "from": "R2",
+          "to": "FW",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 38,
+    "payload": {
+      "tick": 36,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 3,
+          "linkId": "L6",
+          "from": "FW",
+          "to": "WEB",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 39,
+    "payload": {
+      "tick": 37,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 3,
+          "linkId": "L6",
+          "from": "FW",
+          "to": "WEB",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 40,
+    "payload": {
+      "tick": 38,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 41,
+    "payload": {
+      "tick": 39,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 42,
+    "payload": {
+      "tick": 40,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 4,
+          "linkId": "L1",
+          "from": "CLIENT",
+          "to": "R1",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 43,
+    "payload": {
+      "tick": 41,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 4,
+          "linkId": "L1",
+          "from": "CLIENT",
+          "to": "R1",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 44,
+    "payload": {
+      "tick": 42,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 4,
+          "linkId": "L2",
+          "from": "R1",
+          "to": "R2",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 45,
+    "payload": {
+      "tick": 43,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 4,
+          "linkId": "L2",
+          "from": "R1",
+          "to": "R2",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 46,
+    "payload": {
+      "tick": 44,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 4,
+          "linkId": "L4",
+          "from": "R2",
+          "to": "FW",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 47,
+    "payload": {
+      "tick": 45,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 4,
+          "linkId": "L4",
+          "from": "R2",
+          "to": "FW",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 48,
+    "payload": {
+      "tick": 46,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 4,
+          "linkId": "L6",
+          "from": "FW",
+          "to": "WEB",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 49,
+    "payload": {
+      "tick": 47,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 4,
+          "linkId": "L6",
+          "from": "FW",
+          "to": "WEB",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 50,
+    "payload": {
+      "tick": 48,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 51,
+    "payload": {
+      "tick": 49,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "AwaitingResponse",
+        "attempts": 1
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 52,
+    "payload": {
+      "tick": 50,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 5,
+          "linkId": "L6",
+          "from": "WEB",
+          "to": "FW",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Succeeded",
+        "attempts": 1,
+        "latencyMs": 800
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 53,
+    "payload": {
+      "tick": 51,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 5,
+          "linkId": "L6",
+          "from": "WEB",
+          "to": "FW",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Succeeded",
+        "attempts": 1,
+        "latencyMs": 800
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 54,
+    "payload": {
+      "tick": 52,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 5,
+          "linkId": "L4",
+          "from": "FW",
+          "to": "R2",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Succeeded",
+        "attempts": 1,
+        "latencyMs": 800
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 55,
+    "payload": {
+      "tick": 53,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 5,
+          "linkId": "L4",
+          "from": "FW",
+          "to": "R2",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Succeeded",
+        "attempts": 1,
+        "latencyMs": 800
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 56,
+    "payload": {
+      "tick": 54,
+      "round": {
+        "phase": "Running",
+        "secondsLeft": 120
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 5,
+          "linkId": "L2",
+          "from": "R2",
+          "to": "R1",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Succeeded",
+        "attempts": 1,
+        "latencyMs": 800
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 57,
+    "payload": {
+      "tick": 55,
+      "round": {
+        "phase": "Ended",
+        "secondsLeft": 0
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 5,
+          "linkId": "L2",
+          "from": "R2",
+          "to": "R1",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Succeeded",
+        "attempts": 1,
+        "latencyMs": 800
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 58,
+    "payload": {
+      "tick": 56,
+      "round": {
+        "phase": "Ended",
+        "secondsLeft": 0
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 5,
+          "linkId": "L1",
+          "from": "R1",
+          "to": "CLIENT",
+          "progress": 0,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Succeeded",
+        "attempts": 1,
+        "latencyMs": 800
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 59,
+    "payload": {
+      "tick": 57,
+      "round": {
+        "phase": "Ended",
+        "secondsLeft": 0
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [
+        {
+          "id": 5,
+          "linkId": "L1",
+          "from": "R1",
+          "to": "CLIENT",
+          "progress": 0.5,
+          "protocol": "Tcp",
+          "suspicious": false,
+          "dropped": false
+        }
+      ],
+      "client": {
+        "status": "Succeeded",
+        "attempts": 1,
+        "latencyMs": 800
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 60,
+    "payload": {
+      "tick": 58,
+      "round": {
+        "phase": "Ended",
+        "secondsLeft": 0
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "Succeeded",
+        "attempts": 1,
+        "latencyMs": 800
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 61,
+    "payload": {
+      "tick": 59,
+      "round": {
+        "phase": "Ended",
+        "secondsLeft": 0
+      },
+      "score": {
+        "defenders": 0,
+        "attacker": 0
+      },
+      "nodes": [
+        {
+          "id": "CLIENT",
+          "status": "Ok"
+        },
+        {
+          "id": "R1",
+          "status": "Ok"
+        },
+        {
+          "id": "R2",
+          "status": "Ok"
+        },
+        {
+          "id": "R3",
+          "status": "Ok"
+        },
+        {
+          "id": "FW",
+          "status": "Ok"
+        },
+        {
+          "id": "WEB",
+          "status": "Ok"
+        },
+        {
+          "id": "DNS",
+          "status": "Ok"
+        },
+        {
+          "id": "ATK",
+          "status": "Ok"
+        }
+      ],
+      "links": [
+        {
+          "id": "L1",
+          "a": "CLIENT",
+          "b": "R1",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L2",
+          "a": "R1",
+          "b": "R2",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L3",
+          "a": "R1",
+          "b": "R3",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L4",
+          "a": "R2",
+          "b": "FW",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L5",
+          "a": "R3",
+          "b": "FW",
+          "cost": 2,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L6",
+          "a": "FW",
+          "b": "WEB",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L7",
+          "a": "R1",
+          "b": "DNS",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        },
+        {
+          "id": "L8",
+          "a": "R1",
+          "b": "ATK",
+          "cost": 1,
+          "up": true,
+          "latencyMs": 200,
+          "lossPercent": 0
+        }
+      ],
+      "packets": [],
+      "client": {
+        "status": "Succeeded",
+        "attempts": 1,
+        "latencyMs": 800
+      }
     }
   }
 ]

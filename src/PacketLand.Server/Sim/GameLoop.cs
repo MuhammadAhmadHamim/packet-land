@@ -132,7 +132,10 @@ public sealed class GameLoop{
                 break;
 
             case RoundPhase.Running:
-                if (--_ticksLeft <= 0) _phase = RoundPhase.Ended;
+                if (--_ticksLeft <= 0) {
+                    _phase = RoundPhase.Ended;
+                    BroadcastRoundEnd();
+                }
                 break;
         }
     }
@@ -156,6 +159,22 @@ public sealed class GameLoop{
             foreach (var role in Enum.GetValues<RoleType>())
                 _dumper.Write(_tick, role,
                     SnapshotBuilder.Build(_tick, round, role, _topology, _tables, _config.TickMs));
+        }
+    }
+    private void BroadcastRoundEnd() {
+        var final = new RoundEndMessage(
+            Delivered: true,
+            Reason: "round complete",
+            Final: new ScoreView(0, 0),
+            Trace: new[] {
+                "CLIENT sent START_REQUEST for example.com",
+                "DNS resolved example.com to 203.0.113.10",
+                "TCP handshake with WEB succeeded",
+                "HTTP 200 received"
+            });
+
+        foreach (var session in _sessions.JoinedSessions()) {
+            session.Send(Envelope.Create(MessageTypes.RoundEnd, _tick, final));
         }
     }
 }

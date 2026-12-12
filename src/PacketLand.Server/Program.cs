@@ -25,6 +25,7 @@ for (int i = 0; i < args.Length; i++) {
     }
 }
 
+// var config = new GameConfig(Seed: seed);
 var config = new GameConfig(Seed: seed);
 
 var topologyPath = Path.Combine(AppContext.BaseDirectory, "Config", "topology.json");

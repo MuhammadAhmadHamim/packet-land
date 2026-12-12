@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:msg="using:PacketLand.Core.Messages"
+             x:Class="PacketLand.Client.Views.RouterView"
+             x:DataType="msg:RouterPanel">
+    <StackPanel Spacing="6">
+        <TextBlock Text="Routes" FontSize="14" FontWeight="Bold" />
+        <Grid ColumnDefinitions="*,*,Auto" Margin="0,4,0,0">
+            <TextBlock Grid.Column="0" Text="Destination" Opacity="0.6" />
+            <TextBlock Grid.Column="1" Text="Next Hop" Opacity="0.6" />
+            <TextBlock Grid.Column="2" Text="Metric" Opacity="0.6" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Routes}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="msg:RouteView">
+                    <Grid ColumnDefinitions="*,*,Auto" Margin="0,2">
+                        <TextBlock Grid.Column="0" Text="{Binding Destination}" />
+                        <TextBlock Grid.Column="1" Text="{Binding NextHop}" />
+                        <TextBlock Grid.Column="2" Text="{Binding Metric}" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

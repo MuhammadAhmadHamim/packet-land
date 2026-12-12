@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:msg="using:PacketLand.Core.Messages"
+             x:Class="PacketLand.Client.Views.DnsView"
+             x:DataType="msg:DnsPanel">
+    <StackPanel Spacing="6">
+        <TextBlock Text="{Binding ValidationEnabled, StringFormat='Validation: {0}'}" FontSize="14" FontWeight="Bold" />
+        <TextBlock Text="{Binding QueriesServed, StringFormat='Queries served: {0}'}" />
+        <TextBlock Text="Cache" FontWeight="Bold" Margin="0,4,0,0" />
+        <ItemsControl ItemsSource="{Binding Cache}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="msg:DnsCacheEntry">
+                    <Grid ColumnDefinitions="*,*,Auto" Margin="0,2">
+                        <TextBlock Grid.Column="0" Text="{Binding Domain}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Ip}" />
+                        <TextBlock Grid.Column="2" Text="{Binding TtlSeconds, StringFormat='{}{0}s'}" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>
