@@ -4,7 +4,7 @@ using PacketLand.Core.Model;
 namespace PacketLand.Server.Sim;
 
 public static class SnapshotBuilder{
-    public static SnapshotMessage Build(long tick, RoundState round, RoleType role, World world){
+    public static SnapshotMessage Build(long tick, RoundState round, ScoreView score, RoleType role, World world){
         var tickMs = world.Config.TickMs;
 
         var nodes = world.Topology.Nodes
@@ -20,18 +20,14 @@ public static class SnapshotBuilder{
         return new SnapshotMessage(
             Tick: tick,
             Round: round,
-            Score: new ScoreView(0, 0),
+            Score: score,
             Nodes: nodes,
             Links: links,
             Packets: world.PacketViewsFor(role),
             Client: slot.Client,
             Router: slot.Router,
-            Firewall: slot.Firewall
-                ?? (role == RoleType.Firewall
-                    ? new FirewallPanel([], FirewallAction.Deny, new FirewallStats(0, 0, 0))
-                    : null),
+            Firewall: slot.Firewall,
             Dns: slot.Dns,
-            Attacker: slot.Attacker
-                ?? (role == RoleType.Attacker ? new AttackerPanel(0, [], 0) : null));
+            Attacker: slot.Attacker);
     }
 }
