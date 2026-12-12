@@ -1,7 +1,9 @@
+using System.Text.Json;
 using PacketLand.Core.Messages;
 using PacketLand.Core.Model;
 using PacketLand.Server.Engines;
 using PacketLand.Server.Net;
+using PacketLand.Server.Trace;
 
 namespace PacketLand.Server.Sim;
 
@@ -20,6 +22,7 @@ public sealed class World{
     private readonly List<ITickable> _tickables = new();
     private readonly List<SimPacket> _packets = new();
     private readonly List<PendingEvent> _events = new();
+    private readonly List<PendingAlert> _alerts = new();
     private Dictionary<string, RoutingTable> _tables;
     private long _nextPacketId;
     private long _nextFlowId;
@@ -29,17 +32,29 @@ public sealed class World{
         Topology = topology;
         Rng = rng;
         _tables = RoutingEngine.BuildAll(topology);
+
+        Stats = new RoundStats();
+        Log = new EventLog();
+        Security = new SecurityEngine(config.TicksPerSecond);
+
+        Track(Security);
+        PacketArrived += Security.OnArrive;
+        PacketArrived += CountArrival;
     }
 
     public GameConfig Config { get; }
     public Topology Topology { get; }
     public Random Rng { get; }
+    public RoundStats Stats { get; }
+    public EventLog Log { get; }
+    public SecurityEngine Security { get; }
     public long Tick { get; private set; }
     public RoundOutcome? Outcome { get; private set; }
     public IReadOnlyList<SimPacket> Packets => _packets;
     public IReadOnlyDictionary<string, RoutingTable> Tables => _tables;
 
     public event Action<PacketDrop>? PacketDropped;
+    public event Action<string, SimPacket, long>? PacketArrived;
 
     // ---------- registration ----------
 
@@ -53,18 +68,22 @@ public sealed class World{
         Track(handler);
     }
 
+    public void AddTickable(ITickable tickable) => Track(tickable);
+
     private void Track(object part){
         if (part is ITickable tickable && !_tickables.Contains(tickable))
             _tickables.Add(tickable);
     }
 
     public T GetRole<T>() where T : class =>
-        _roles.Values.OfType<T>().FirstOrDefault()
-        ?? throw new InvalidOperationException($"No role of type {typeof(T).Name} is registered.");
+        FindRole<T>() ?? throw new InvalidOperationException($"No role of type {typeof(T).Name} is registered.");
 
     public T GetNode<T>() where T : class =>
-        _handlers.Values.OfType<T>().FirstOrDefault()
-        ?? throw new InvalidOperationException($"No node handler of type {typeof(T).Name} is registered.");
+        FindNode<T>() ?? throw new InvalidOperationException($"No node handler of type {typeof(T).Name} is registered.");
+
+    public T? FindRole<T>() where T : class => _roles.Values.OfType<T>().FirstOrDefault();
+
+    public T? FindNode<T>() where T : class => _handlers.Values.OfType<T>().FirstOrDefault();
 
     // ---------- packets ----------
 
@@ -113,6 +132,11 @@ public sealed class World{
     public void Drop(SimPacket packet, DropReason reason, string atNode, string? detail = null){
         packet.Dropped = true;
 
+        if (packet.IsObjective && reason is DropReason.BacklogFull or DropReason.LinkLoss)
+            Stats.ObjectiveDropsByAttack++;
+
+        Log.RecordDrop(atNode, reason, detail, packet.Truth);
+
         if (packet.IsObjective){
             var suffix = detail is null ? "" : $" ({detail})";
             Emit(EventSeverity.Warning,
@@ -123,7 +147,7 @@ public sealed class World{
         PacketDropped?.Invoke(new PacketDrop(packet, reason, atNode, detail));
     }
 
-    private static string Describe(DropReason reason) => reason switch{
+    public static string Describe(DropReason reason) => reason switch{
         DropReason.TtlExpired => "its TTL ran out",
         DropReason.NoRoute => "there was no route",
         DropReason.FirewallDenied => "the firewall denied it",
@@ -134,10 +158,22 @@ public sealed class World{
         _ => reason.ToString(),
     };
 
-    // ---------- events and outcome ----------
+    // ---------- events, alerts and outcome ----------
 
     public void Emit(EventSeverity severity, string text, long? packetId = null) =>
-        _events.Add(new PendingEvent(severity, text, packetId));
+        EmitTo(EventAudience.Defenders, severity, text, packetId);
+
+    public void EmitTo(EventAudience audience, EventSeverity severity, string text, long? packetId = null){
+        _events.Add(new PendingEvent(severity, text, packetId, audience));
+
+        if (audience != EventAudience.Attacker)
+            Log.RecordEvent(Tick, severity, text);
+    }
+
+    public void EmitAlert(string kind, string text){
+        _alerts.Add(new PendingAlert(kind, text));
+        Log.RecordEvent(Tick, EventSeverity.Warning, $"ALERT {kind}: {text}");
+    }
 
     public IReadOnlyList<PendingEvent> DrainEvents(){
         var copy = _events.ToList();
@@ -145,14 +181,22 @@ public sealed class World{
         return copy;
     }
 
-    public void EndRound(bool delivered, string reason){
+    public IReadOnlyList<PendingAlert> DrainAlerts(){
+        var copy = _alerts.ToList();
+        _alerts.Clear();
+        return copy;
+    }
+
+    public void EndRound(bool delivered, string reason, bool causedByAttack = false){
         if (Outcome is not null) return;
-        Outcome = new RoundOutcome(delivered, reason);
+        Outcome = new RoundOutcome(delivered, reason, causedByAttack);
     }
 
     // ---------- time ----------
 
     public void Step(){
+        _packets.RemoveAll(p => p.Dropped);
+
         Tick++;
         MovePackets();
 
@@ -176,17 +220,49 @@ public sealed class World{
     }
 
     private void Arrive(string node, SimPacket packet){
+        PacketArrived?.Invoke(node, packet, Tick);
+
         if (_handlers.TryGetValue(node, out var handler))
             handler.Receive(packet, this);
         else
             Forward(node, packet);
     }
 
+    private void CountArrival(string node, SimPacket packet, long tick){
+        if (node == NodeIds.Web && packet.Truth == PacketTruth.Attack && packet.Kind == PacketKind.Syn)
+            Stats.AttackSynsServed++;
+    }
+
     public void RebuildRoutes() => _tables = RoutingEngine.BuildAll(Topology);
 
-    public void RemoveDropped() => _packets.RemoveAll(p => p.Dropped);
-
     // ---------- players and snapshots ----------
+
+    public void Dispatch(PlayerSession session, RoleType role, Envelope envelope, bool roundRunning){
+        var action = envelope.Action;
+
+        if (action is null || !IsKnownAction(action)){
+            session.SendError(ErrorCodes.UnknownAction, $"Unknown action {action}.", envelope.Seq);
+            return;
+        }
+        if (!IntentPermissions.IsAllowed(role, action)){
+            session.SendError(ErrorCodes.NotYourAction, $"{role} cannot {action}.", envelope.Seq);
+            return;
+        }
+        if (!roundRunning){
+            session.SendError(ErrorCodes.RoundNotRunning, "No round is running.", envelope.Seq);
+            return;
+        }
+
+        try{
+            ApplyIntent(session, role, action, envelope);
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or FormatException){
+            session.SendError(ErrorCodes.BadPayload, $"Bad payload for {action}.", envelope.Seq);
+        }
+    }
+
+    private static bool IsKnownAction(string action) =>
+        Enum.GetValues<RoleType>().Any(r => IntentPermissions.IsAllowed(r, action));
 
     public void ApplyIntent(PlayerSession session, RoleType role, string action, Envelope envelope){
         if (_roles.TryGetValue(role, out var handler))
