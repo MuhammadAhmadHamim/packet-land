@@ -6,9 +6,14 @@ namespace PacketLand.Server.Sim;
 
 public readonly record struct IntentError(string Code, string Text);
 
-public sealed record PendingEvent(EventSeverity Severity, string Text, long? PacketId);
+public enum EventAudience { Defenders, Attacker, Everyone }
 
-public sealed record RoundOutcome(bool Delivered, string Reason);
+public sealed record PendingEvent(
+    EventSeverity Severity, string Text, long? PacketId, EventAudience Audience = EventAudience.Defenders);
+
+public sealed record PendingAlert(string Kind, string Text);
+
+public sealed record RoundOutcome(bool Delivered, string Reason, bool CausedByAttack = false);
 
 public sealed record PacketDrop(SimPacket Packet, DropReason Reason, string Node, string? Detail);
 
