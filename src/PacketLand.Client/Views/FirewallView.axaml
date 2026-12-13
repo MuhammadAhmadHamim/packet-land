@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:msg="using:PacketLand.Core.Messages"
+             x:Class="PacketLand.Client.Views.FirewallView"
+             x:DataType="msg:FirewallPanel">
+    <StackPanel Spacing="6">
+        <TextBlock Text="{Binding DefaultAction, StringFormat='Default: {0}'}" FontSize="14" FontWeight="Bold" />
+        <TextBlock Text="{Binding Stats.Allowed, StringFormat='Allowed: {0}  Denied: {1}'}" />
+        <TextBlock Text="Rules" FontWeight="Bold" Margin="0,4,0,0" />
+        <ItemsControl ItemsSource="{Binding Rules}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="msg:FirewallRuleDto">
+                    <TextBlock Text="{Binding Action}" Margin="0,2" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

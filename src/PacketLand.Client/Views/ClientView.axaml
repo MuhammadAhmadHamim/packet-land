@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:msg="using:PacketLand.Core.Messages"
+             x:Class="PacketLand.Client.Views.ClientView"
+             x:DataType="msg:ClientPanel">
+    <StackPanel Spacing="6">
+        <TextBlock Text="{Binding Status, StringFormat='Status: {0}'}" FontSize="14" />
+        <TextBlock Text="{Binding Attempts, StringFormat='Attempts: {0}'}" />
+        <TextBlock Text="{Binding LatencyMs, StringFormat='Latency: {0} ms'}" />
+    </StackPanel>
+</UserControl>

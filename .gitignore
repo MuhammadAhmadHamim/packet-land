@@ -13,6 +13,13 @@
 *.userosscache
 *.sln.docstates
 
+# Attacker CLI temp log (if you ever redirect output)
+packetland-*.log
+
+# Fixture dumps from --dump-snapshots (you have fixtures/dump/ already — good)
+# This one's a safety net in case the folder name changes
+fixtures/dump*/
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 

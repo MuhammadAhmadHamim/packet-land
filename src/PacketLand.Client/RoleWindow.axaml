@@ -1,10 +1,81 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PacketLand.Client.ViewModels"
+        xmlns:controls="using:PacketLand.Client.Controls"
+        xmlns:views="using:PacketLand.Client.Views"
+        xmlns:msg="using:PacketLand.Core.Messages"
         x:Class="PacketLand.Client.RoleWindow"
+        x:DataType="vm:RoleViewModel"
         Title="PacketLand"
-        Width="800" Height="500">
-    <TextBlock x:Name="RoleLabel"
-               FontSize="24"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center" />
+        Width="900" Height="650">
+    <Grid RowDefinitions="*,200,Auto">
+        <controls:TopologyCanvas Grid.Row="0"
+                                 Snapshot="{Binding Snapshot}"
+                                 ColorTheme="{Binding Theme}" />
+        <Border Grid.Row="1" Padding="12"
+                Background="{Binding Theme.SurfaceBrush}">
+            <Grid ColumnDefinitions="*,250">
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                    <ContentControl Content="{Binding ActivePanel}">
+                        <ContentControl.DataTemplates>
+                            <DataTemplate DataType="msg:ClientPanel"><views:ClientView /></DataTemplate>
+                            <DataTemplate DataType="msg:RouterPanel"><views:RouterView /></DataTemplate>
+                            <DataTemplate DataType="msg:FirewallPanel"><views:FirewallView /></DataTemplate>
+                            <DataTemplate DataType="msg:DnsPanel"><views:DnsView /></DataTemplate>
+                        </ContentControl.DataTemplates>
+                    </ContentControl>
+                </ScrollViewer>
+                <StackPanel Grid.Column="1" Spacing="4" Margin="12,0,0,0">
+                    <TextBlock Text="{Binding RoleName, StringFormat='You are: {0}'}"
+                               Foreground="{Binding Theme.AccentBrush}"
+                               FontSize="16" FontWeight="Bold" />
+                    <TextBlock Text="{Binding Phase, StringFormat='Phase: {0}'}" />
+                    <TextBlock Text="{Binding Tick, StringFormat='Tick: {0}'}" />
+                    <TextBlock Text="{Binding Score, StringFormat='Score (def / atk): {0}'}" />
+                    <TextBlock Text="{Binding StatusLine}" Foreground="#4682B4" />
+                    <Button Content="Send START_REQUEST"
+                            Command="{Binding SendStartRequestCommand}"
+                            IsVisible="{Binding IsClient}"
+                            Margin="0,10,0,0"
+                            HorizontalAlignment="Left" />
+                    <Button Content="Toggle L2 Up/Down"
+                            Command="{Binding ToggleL2Command}"
+                            IsEnabled="{Binding IsRoundRunning}"
+                            IsVisible="{Binding IsRouter}"
+                            Margin="0,10,0,0"
+                            HorizontalAlignment="Left" />
+                    <Button Content="Toggle L2 Cost 1↔10"
+                            Command="{Binding ToggleL2CostCommand}"
+                            IsEnabled="{Binding IsRoundRunning}"
+                            IsVisible="{Binding IsRouter}"
+                            Margin="0,4,0,0"
+                            HorizontalAlignment="Left" />
+                    <TextBlock Text="{Binding ErrorMessage}"
+                            Foreground="#ff5555"
+                            FontWeight="Bold"
+                            TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Border Grid.Row="2" Padding="12"
+                Background="{Binding Theme.SurfaceBrush}"
+                IsVisible="{Binding IsRoundEnded}">
+            <StackPanel Spacing="4">
+                <TextBlock Text="ROUND ENDED"
+                           Foreground="{Binding Theme.AccentBrush}"
+                           FontSize="16" FontWeight="Bold" />
+                <TextBlock Text="{Binding RoundEnd.Reason, StringFormat='Reason: {0}'}" />
+                <TextBlock Text="{Binding RoundEnd.Final.Defenders, StringFormat='Defenders: {0}'}" />
+                <TextBlock Text="{Binding RoundEnd.Final.Attacker, StringFormat='Attacker: {0}'}" />
+                <TextBlock Text="Trace:" Margin="0,4,0,0" FontWeight="Bold" />
+                <ItemsControl ItemsSource="{Binding RoundEnd.Trace}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding}" Margin="0,1" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </Grid>
 </Window>
