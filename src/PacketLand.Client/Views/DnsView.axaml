@@ -4,17 +4,22 @@
              x:Class="PacketLand.Client.Views.DnsView"
              x:DataType="msg:DnsPanel">
     <StackPanel Spacing="6">
-        <TextBlock Text="{Binding ValidationEnabled, StringFormat='Validation: {0}'}" FontSize="14" FontWeight="Bold" />
-        <TextBlock Text="{Binding QueriesServed, StringFormat='Queries served: {0}'}" />
-        <TextBlock Text="Cache" FontWeight="Bold" Margin="0,4,0,0" />
+        <TextBlock Text="{Binding QueriesServed, StringFormat='Queries served: {0}'}"
+                   FontSize="14" FontWeight="Bold" />
+        <TextBlock Text="{Binding ValidationEnabled, StringFormat='Validation enabled: {0}'}" />
+
+        <TextBlock Text="Cache (empty until the first request)" FontWeight="Bold" Margin="0,4,0,0" />
         <ItemsControl ItemsSource="{Binding Cache}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="msg:DnsCacheEntry">
-                    <Grid ColumnDefinitions="*,*,Auto" Margin="0,2">
-                        <TextBlock Grid.Column="0" Text="{Binding Domain}" />
-                        <TextBlock Grid.Column="1" Text="{Binding Ip}" />
-                        <TextBlock Grid.Column="2" Text="{Binding TtlSeconds, StringFormat='{}{0}s'}" />
-                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2">
+                        <TextBlock Text="{Binding Domain}" />
+                        <TextBlock Text="→" />
+                        <TextBlock Text="{Binding Ip}" />
+                        <TextBlock Text="{Binding TtlSeconds, StringFormat='TTL {0}s'}" />
+                        <TextBlock Text="SUSPICIOUS" Foreground="Red" FontWeight="Bold"
+                                   IsVisible="{Binding Suspicious}" />
+                    </StackPanel>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>

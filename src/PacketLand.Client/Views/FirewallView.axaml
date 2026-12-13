@@ -4,13 +4,30 @@
              x:Class="PacketLand.Client.Views.FirewallView"
              x:DataType="msg:FirewallPanel">
     <StackPanel Spacing="6">
-        <TextBlock Text="{Binding DefaultAction, StringFormat='Default: {0}'}" FontSize="14" FontWeight="Bold" />
-        <TextBlock Text="{Binding Stats.Allowed, StringFormat='Allowed: {0}  Denied: {1}'}" />
-        <TextBlock Text="Rules" FontWeight="Bold" Margin="0,4,0,0" />
+        <TextBlock Text="{Binding DefaultAction, StringFormat='Default policy: {0}'}"
+                   FontSize="14" FontWeight="Bold" />
+
+        <StackPanel Orientation="Horizontal" Spacing="14">
+            <TextBlock Text="{Binding Stats.Allowed, StringFormat='Allowed/s: {0}'}" />
+            <TextBlock Text="{Binding Stats.Denied, StringFormat='Denied/s: {0}'}" />
+            <TextBlock Text="{Binding Stats.SynPerSecond, StringFormat='SYN/s: {0}'}" />
+        </StackPanel>
+
+        <TextBlock Text="Rules (the top one is checked first; blank means any)"
+                   FontWeight="Bold" Margin="0,4,0,0" />
         <ItemsControl ItemsSource="{Binding Rules}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="msg:FirewallRuleDto">
-                    <TextBlock Text="{Binding Action}" Margin="0,2" />
+                    <WrapPanel Margin="0,2">
+                        <TextBlock Text="{Binding Id, StringFormat='#{0}'}" FontWeight="Bold" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding Action, StringFormat='action: {0}'}" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding Protocol, StringFormat='proto: {0}'}" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding Source, StringFormat='src: {0}'}" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding Destination, StringFormat='dst: {0}'}" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding DestinationPort, StringFormat='port: {0}'}" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding SynOnly, StringFormat='SYN only: {0}'}" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding LimitPerSecond, StringFormat='limit: {0}/s'}" />
+                    </WrapPanel>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
