@@ -1,808 +1,403 @@
-# PacketLand Client — Architecture
+# PacketLand: Architecture
 
-This document explains **how the client is built** and **why**.
-
-It's written so that:
-
-- The **server developer** can understand exactly what the client expects
-  from the server, without reading client code.
-- Future maintainers can understand the structure before diving in.
-- Anyone joining the project can get a mental model in 20 minutes.
+How PacketLand is built, and why. For how to run it see [README.md](README.md). For exact message
+formats see [CONTRACT.md](CONTRACT.md). For the point system see [scoring.md](scoring.md).
 
 ---
 
-## The one rule
+## 1. The one rule
 
 **The server is the boss.**
 
-Every client on the network only ever does two things:
+A client only ever does two things:
 
-1. **Sends intents** — "I want to do this" (e.g. `START_REQUEST`, `SET_LINK_STATE`)
-2. **Receives state** — the server's version of truth
+1. **Sends intents:** "I want to do this" (`START_REQUEST`, `ADD_RULE`, `SYN_FLOOD`, ...).
+2. **Receives state:** the server's version of the truth.
 
-**No client ever changes game state directly.**
-**No client ever makes a decision that affects other players.**
-
-This is the same rule as a real internet: your browser asks a server for
-a page; the server decides what to send; your browser renders it.
-
-This is why the game cannot be cheated. Roles are validated server-side.
-Cooldowns are enforced server-side. All the truth lives in one place —
-on the server.
+No client changes game state directly, and no client decides anything that affects another player.
+Roles, ranges and cooldowns are validated on the server. This is how a real browser works: it asks, and
+the server decides what to send back.
 
 ---
 
-## The three programs
+## 2. Two networks: the real one and the simulated one
 
-There are three separate programs on the client side. They all talk to
-the same server, but they serve different players.
+PacketLand has two separate "networks", and keeping them apart is the key to understanding it.
 
+| | Real network | Simulated network |
+|---|---|---|
+| What it is | TCP connections between players and the server | The "Internet" inside the game: client, routers, firewall, DNS, web server, links |
+| Implemented with | `TcpListener`, `TcpClient`, `NetworkStream` | Plain C# objects inside `World` |
+| What travels | Control messages: `JOIN`, `INTENT`, `SNAPSHOT`, ... | Simulated packets (an object whose `Progress` grows each tick) |
+| Where | `Net/TcpListenerHost.cs`, `Net/PlayerSession.cs`, `Core/Net/Framing.cs`, `ClientCore/TcpConnection.cs` | `Sim/World.cs`, `Sim/Link.cs`, `Engines/*`, `Roles/*` |
+
+A running game with four GUI windows and the attacker terminal has **one listening socket and five
+accepted connections** on port 5000. Each client also uses its own random high port. You can check it with
+`netstat -ano | findstr :5000`: one `LISTENING` and ten `ESTABLISHED` lines (five connections, each shown from both ends on loopback).
+
+The simulated routers, firewall and links have no sockets at all. A "link" is an object, and a packet
+"crossing" it is a number going from 0 to 1.
+
+---
+
+## 3. System at a glance
+
+```text
+ GUI window (Client)    ──┐
+ GUI window (Router)    ──┤
+ GUI window (Firewall)  ──┼── TCP :5000 ──►  PacketLand.Server
+ GUI window (DNS)       ──┤                  ┌──────────────────────────────────────┐
+ Attacker terminal      ──┘                  │ Net      sessions, framing, heartbeat │
+                                             │ Loop     100 ms tick, phases          │
+ Each client sends INTENTs ──────────────►   │ World    packets, links, node devices │
+ Each client receives SNAPSHOTs, EVENTs,     │ Engines  routing, firewall, security, │
+ ALERTs, ERRORs, ROUND_END ◄──────────────   │          scoring                      │
+                                             └──────────────────────────────────────┘
 ```
-┌─────────────────────────────────────────────┐
-│                                             │
-│   PacketLand.Client (Avalonia GUI)          │
-│                                             │
-│   Four windows open at once, one per role   │
-│   ┌──────────┐  ┌──────────┐                │
-│   │  Client  │  │  Router  │                │
-│   └──────────┘  └──────────┘                │
-│   ┌──────────┐  ┌──────────┐                │
-│   │ Firewall │  │   DNS    │                │
-│   └──────────┘  └──────────┘                │
-│                                             │
-├─────────────────────────────────────────────┤
-│                                             │
-│   PacketLand.AttackerCli                    │
-│                                             │
-│   One terminal window                       │
-│   packetland-attacker> syn-flood --rate 80  │
-│                                             │
-├─────────────────────────────────────────────┤
-│                                             │
-│   PacketLand.ClientCore                     │
-│                                             │
-│   Shared networking library — no UI         │
-│   Used by both programs above               │
-│                                             │
-└─────────────────────────────────────────────┘
-                     │
-                     │  TCP (port 5000)
-                     │
+
+### Solution layout
+
+```text
+PacketLand/
+├─ PacketLand.slnx
+├─ Directory.Build.props              shared build settings
+├─ README.md  ARCHITECTURE.md  CONTRACT.md  scoring.md  DEMO.md
+├─ fixtures/intents/                  recorded scenarios for --simulate
+├─ scripts/                           launch.ps1, launch.sh
+├─ src/
+│  ├─ PacketLand.Core/                shared by everyone (the contract)
+│  │   Model/      Packet, Enums, Ipv4Cidr, NodeIds
+│  │   Messages/   Envelope, Join, Intents, Snapshots, Events, FirewallRuleDto
+│  │   Net/        Framing, JsonOptions
+│  ├─ PacketLand.Server/
+│  │   Net/        TcpListenerHost, PlayerSession, SessionManager
+│  │   Sim/        GameLoop, World, WorldBuilder, Topology, Link, SimServer,
+│  │               TrafficGenerator, ClientNode, AttackerNode, SnapshotBuilder,
+│  │               HeadlessRunner, Scenario, RoundStats
+│  │   Roles/      ClientRole, RouterRole, FirewallRole, DnsServerRole, AttackerRole
+│  │   Engines/    RoutingEngine, RoutingTable, Forwarder, FirewallEngine, FirewallRule,
+│  │               TokenBucketSet, RollingWindow, SecurityEngine, ScoringEngine
+│  │   Dns/        DnsResolver
+│  │   Tcp/        TcpConnectionManager
+│  │   Trace/      EventLog, PacketTrace
+│  │   Config/     topology.json
+│  ├─ PacketLand.ClientCore/          IServerConnection, TcpConnection, MockConnection, fixtures
+│  ├─ PacketLand.Client/              Avalonia GUI
+│  └─ PacketLand.AttackerCli/         terminal attacker
+├─ tests/                             Core, Server, ClientCore, AttackerCli test projects
+└─ tools/GenerateFixtures/            writes the recorded client fixtures
+```
+
+---
+
+# Part 1: The server
+
+## 4. Threads, channels and the tick
+
+```text
+ socket ─► PlayerSession.ReadLoop ─► SessionManager.OnEnvelope
+                                        ├─ PING   → PONG immediately
+                                        ├─ JOIN   → role assignment (under a lock)
+                                        └─ INTENT → Channel<PendingIntent>  (unbounded)
+                                                         │
+                          GameLoop, every 100 ms         ▼
+                            1. DrainIntents  → World.Dispatch (validate, then the role acts)
+                            2. AdvancePhase  → World.Step() while the phase is Running
+                            3. Broadcast     → events, alerts, one snapshot per role
+                                                         │
+ socket ◄─ PlayerSession.WriteLoop ◄─ Channel<Envelope>  ▼  (bounded 256, drop oldest)
+```
+
+- **One sequential loop owns all game state.** Socket tasks never touch the world: they only queue
+  intents. So there are no locks inside the simulation, and no data races.
+- **One writer task per connection** is the only code that writes to that socket, so frames can never
+  interleave. A slow client loses its oldest queued snapshots instead of stalling the server.
+- A **15 s idle timeout** drops silent connections. Clients keep alive with `PING` every 5 s.
+- A tick that throws is logged and skipped, so one bug cannot kill the server.
+
+### Phases
+
+| Phase | Lasts | What happens |
+|---|---|---|
+| Waiting | until all 5 roles joined | Snapshots flow, intents are rejected with `ROUND_NOT_RUNNING` |
+| Countdown | 5 s | If a player leaves, back to Waiting |
+| Running | up to 120 s | `World.Step()` runs each tick. The round ends on the first outcome. |
+| Ended | for the rest of the run | `ROUND_END` sent once, snapshots keep flowing |
+
+The world only advances during **Running**, so nothing happens in the lobby or the countdown.
+
+---
+
+## 5. The world and its parts
+
+`World` owns every packet, the routing tables, the event log and the round outcome. It knows no game
+rules itself. Game rules live in parts that plug in through three small interfaces:
+
+| Interface | Meaning | Implemented by |
+|---|---|---|
+| `INodeHandler` | "I am the device at this node": `Receive(packet)` | `ClientNode`, `DnsServerRole`, `FirewallRole`, `SimServer`, `AttackerNode` |
+| `IPlayerRole` | "I am a player's role": handles intents, fills that player's panel | `ClientRole`, `RouterRole`, `FirewallRole`, `DnsServerRole`, `AttackerRole` |
+| `ITickable` | "Do something every tick" | `ClientRole`, `DnsServerRole`, `SimServer`, `TrafficGenerator`, `AttackerRole`, `SecurityEngine` |
+
+`WorldBuilder` is the single place that lists the cast. R1, R2 and R3 have no handler: they simply forward
+packets by their routing table, which is why a router player can influence R1 only through link settings.
+
+### Life of a packet
+
+1. A role or device creates it with `World.NewPacket(...)` and sends it with `World.Send(node, packet)`.
+2. `Forward` looks up the next hop (longest-prefix match), decrements TTL, checks the link is up, and rolls
+   the seeded dice for link loss. Any failure becomes a **drop** with a reason.
+3. Each tick, `MovePackets` advances every packet along its link (`1 / latencyTicks`).
+4. At progress 1 the packet **arrives**: the `PacketArrived` hook fires (the security engine watches it), then
+   the node's handler receives it, or, for a plain router, `Forward` is called again.
+5. A handler can consume the packet, reply with a new one, or forward it.
+6. A dropped packet stays in the list for exactly one more snapshot (so clients can fade it), then disappears.
+
+### Subsystems
+
+| Subsystem | File | What it does |
+|---|---|---|
+| Topology | `Sim/Topology.cs`, `Link.cs`, `Config/topology.json` | The map: 8 nodes, 8 links with cost, latency, up/down, loss |
+| Routing | `Engines/RoutingEngine.cs`, `RoutingTable.cs`, `Forwarder.cs` | Dijkstra with deterministic tie-breaks; longest-prefix-match lookup on numeric CIDR; TTL |
+| DNS | `Dns/DnsResolver.cs`, `Roles/DnsServerRole.cs` | Zone, 30 s cache, poisoning (70% off / 10% with validation), validation delay |
+| TCP | `Tcp/TcpConnectionManager.cs`, `Sim/SimServer.cs` | Half-open connection table (100 slots, 3 s timeout); a full table drops new SYNs |
+| Firewall | `Engines/FirewallEngine.cs`, `FirewallRule.cs`, `TokenBucketSet.cs` | Stateless, ordered, first match wins, default deny, newest rule on top, token-bucket rate limits |
+| Security | `Engines/SecurityEngine.cs` | Flood, DNS-anomaly and link alerts; the packet `suspicious` flag; the attacker's risk meter |
+| Traffic | `Sim/TrafficGenerator.cs` | Two legitimate connections per second, so the firewall has real users to protect or harm |
+| Attacks | `Roles/AttackerRole.cs` | SYN flood, DNS poisoning, link degrade, with cooldowns |
+| Scoring | `Engines/ScoringEngine.cs` | See [scoring.md](scoring.md) |
+| Trace | `Trace/EventLog.cs`, `PacketTrace.cs` | Timeline plus drop counts grouped by place, reason and detail |
+
+**The firewall is stateless.** It judges each packet alone. So the baseline rules allow web traffic in
+both directions (rule 1: TCP to the web server on port 443, rule 2: TCP coming from the web server).
+Deleting rule 2 breaks the handshake, which is a deliberate lesson.
+
+**Every flood SYN takes a backlog slot** because each has its own flow id. An unfiltered flood fills all
+100 slots in about 3 s at 300 SYN/s, and the client's SYN is dropped with `BacklogFull`.
+
+---
+
+## 6. The intent pipeline
+
+Every intent passes the same checks, in the same order, in `World.Dispatch`. The real game loop and the
+headless runner both call it, so they can never disagree.
+
+1. Known action? (`UNKNOWN_ACTION`)
+2. Allowed for the sender's role? (`NOT_YOUR_ACTION`)
+3. Is the round running? (`ROUND_NOT_RUNNING`)
+4. The role validates ranges and state (`OUT_OF_RANGE`, `ON_COOLDOWN`)
+5. A malformed payload becomes `BAD_PAYLOAD`
+
+Successful intents get **no reply**. Their effect shows up in the next snapshot, and in the event log.
+
+---
+
+## 7. Information hiding
+
+The server enforces who may see what, so data a player must not see never leaves the server.
+
+| Mechanism | Effect |
+|---|---|
+| One panel per snapshot | Only the receiver's own role panel is filled. The attacker never receives firewall rules. |
+| Packet filtering per role | Each role sees only the packets on its own links (see CONTRACT.md). |
+| `Truth` label | `Packet.Truth` (`Legit` or `Attack`) is `[JsonIgnore]` and is used for scoring and the final trace only. The simulation never behaves differently for attack and legitimate packets. |
+| Event audiences | Defenders never see "SYN flood started". The attacker never sees defender events or alerts. |
+| `suspicious` flag | Derived from a heuristic ("unknown sender during a flood"), never from ground truth |
+
+---
+
+## 8. Determinism and headless runs
+
+All randomness comes from one `Random` seeded by `--seed`, and every iteration order is explicit (sorted
+ids, ordinal string comparisons). So the same seed and the same intents at the same ticks always give the
+same game. `EventLog.Fingerprint()` hashes the whole timeline, which turns "it behaves the same" into a test.
+
+`--simulate FILE` plays a recorded scenario (`fixtures/intents/*.json`) through the real world and
+dispatcher with no sockets or timers. A full 120 s round runs in a few seconds. The recorded scenario is a
+test fixture: it replays typed commands and is not a player.
+
+---
+
+# Part 2: The clients
+
+## 9. Three programs
+
+```text
+┌────────────────────────────────────────────┐
+│ PacketLand.Client (Avalonia GUI)           │
+│ Four windows at once, one per defender     │
+│   ┌────────┐ ┌────────┐ ┌────────┐ ┌─────┐ │
+│   │ Client │ │ Router │ │Firewall│ │ DNS │ │
+│   └────────┘ └────────┘ └────────┘ └─────┘ │
+├────────────────────────────────────────────┤
+│ PacketLand.AttackerCli                     │
+│ One terminal:  packetland-attacker>        │
+├────────────────────────────────────────────┤
+│ PacketLand.ClientCore                      │
+│ Shared networking, no UI. Used by both.    │
+└────────────────────────────────────────────┘
+                     │  TCP :5000
                      ▼
-              ┌──────────────┐
-              │    Server    │
-              │  (teammate)  │
-              └──────────────┘
+               PacketLand.Server
 ```
 
-**Why three programs instead of one?**
+The GUI and the terminal use different UI frameworks, can run on different machines, and still share the
+same networking code through `ClientCore`.
 
-- The GUI and the CLI have different UI frameworks (Avalonia vs. plain console).
-- They can run in different processes (so attacker can run on a different machine, in theory).
-- The shared **ClientCore** library means both programs use the *same
-  networking code* — no duplication, no drift.
+## 10. One plug, two shapes
 
----
-
-## The most important idea: one plug, two shapes
-
-Here is the entire networking contract between the client and the server.
-
-It is a single C# interface:
+The whole client-to-server contract is one interface:
 
 ```csharp
 public interface IServerConnection : IAsyncDisposable
 {
     Task ConnectAsync(CancellationToken ct);
     Task SendAsync(Envelope envelope, CancellationToken ct);
-    Task<Envelope?> ReceiveAsync(CancellationToken ct);
+    Task<Envelope?> ReceiveAsync(CancellationToken ct);   // null = disconnected
 }
 ```
 
-Three methods:
+| Implementation | What it does | Used for |
+|---|---|---|
+| `TcpConnection` | A real TCP socket to the server | Live play, integration tests |
+| `MockConnection` | Replays a recorded JSON file, one message per 100 ms | Offline development, UI tests, demos |
 
-- **`ConnectAsync()`** — open the connection
-- **`SendAsync(envelope)`** — send a message to the server
-- **`ReceiveAsync()`** — wait for the next message, return `null` on disconnect
+`RoleViewModel` never knows which one it has. That is what made it possible to build the whole UI before
+the server existed. Switching is one line in `RoleWindow.axaml.cs`, driven by `--use-fixtures`.
 
-That's it. **Every client interaction goes through this interface.**
+## 11. Message flow
 
-There are **two implementations**:
-
-### `MockConnection` — plays back a recorded file
-
-Reads a JSON file containing a list of envelopes. Each call to
-`ReceiveAsync` returns the next one, 100 ms apart. Feels like a real server
-but nothing is live.
-
-**Used for:**
-- Offline development
-- Automated UI testing
-- Demos without a server
-- Simulating edge cases the real server can't yet produce
-
-### `TcpConnection` — the real thing
-
-Opens an actual TCP socket to the server. Every `SendAsync` writes real bytes
-to the network. Every `ReceiveAsync` reads real bytes back.
-
-**Used for:**
-- Live gameplay
-- Integration testing
-
-### Why this matters
-
-**The client apps do not know which implementation they're using.**
-
-The `RoleViewModel` calls `_connection.SendAsync(...)` and
-`_connection.ReceiveAsync(...)` — same code either way. The connection object
-is created once in `RoleWindow.axaml.cs` and injected into the view model.
-
-**Switching between mock and TCP is one line:**
-
-```csharp
-// In RoleWindow.axaml.cs:
-var connection = useFixtures
-    ? new MockConnection(FixtureLoader.LoadBundled($"success-round/{role}.json"))
-    : new TcpConnection("127.0.0.1", 5000);
+```text
+ CLIENT                          SERVER
+ ConnectAsync() ───────────────►
+ JOIN {name, role} ────────────►  validate role, check it is free
+                  ◄──────────────  WELCOME {playerId, tickMs, roundSeconds}
+                  ◄──────────────  SNAPSHOT x10 per second (all roles, role-filtered)
+ ── Countdown, then Running ──
+ INTENT (button click) ────────►  validate, apply
+                  ◄──────────────  SNAPSHOT (new state) / EVENT / ALERT / ERROR
+ PING every 5 s ───────────────►
+                  ◄──────────────  PONG
+ ── round over ──
+                  ◄──────────────  ROUND_END {delivered, reason, scores, trace}
 ```
 
-That's the entire difference between offline and online modes.
-You can toggle it with the `--use-fixtures` command-line flag.
-
-This is what makes client development possible before the server is ready.
-You build against fixtures. When the server is ready, one line swaps.
-
----
-
-## How the client talks to the server
-
-The basic message flow, in order:
-
-```
- CLIENT                       SERVER                   ALL CLIENTS
- ────────                     ────────                 ────────────
- ConnectAsync() ─────────────►
-                              (accepts, creates session)
-
- JoinMessage ────────────────►
-                              (validates role)
-                              (checks if role is free)
-                              (assigns player ID)
-                              ◄──── WelcomeMessage ──── (only this client)
-
-                              ◄──── Snapshot (10/sec) ── (all clients)
-                              ◄──── Snapshot ────────────
-                              ◄──── Snapshot ────────────
-                              ...
-
- ─── ROUND RUNNING ───
-
- Intent (START_REQUEST) ────►
-                              (validate role permission)
-                              (validate payload ranges)
-                              (apply intent)
-                              (rebuild state)
-                              ◄──── Snapshot (updated) ─── (all clients)
-
- Ping ───────────────────────► (every 5 seconds — keeps session alive)
-                              ◄──── Pong ──────────────────
-
- ─── ROUND ENDED ───
-
-                              ◄──── RoundEndMessage ───── (all clients)
-
- Disconnect ◄─────────────────
-```
-
-### Every message goes in an "envelope"
-
-An envelope is a small wrapper around the payload:
-
-```json
-{
-  "v": 1,
-  "type": "SNAPSHOT",
-  "seq": 42,
-  "payload": { ... actual data ... }
-}
-```
-
-- `v` — protocol version (always 1 in v1)
-- `type` — what kind of message (`JOIN`, `SNAPSHOT`, `INTENT`, `PING`, etc.)
-- `seq` — client's sequence number, echoed back for correlation
-- `payload` — the actual data, structure depends on `type`
-
-On the wire, an envelope is framed with a 4-byte big-endian length prefix:
-
-```
-[4 bytes: length N] [N bytes: UTF-8 JSON]
-```
-
-TCP is a stream, so we need framing to know where one message ends and
-the next begins.
-
-**The exact wire format is in `CONTRACT.md`. Read that before implementing
-any server-side message handling.**
-
----
-
-## What a snapshot contains
-
-Ten times per second, the server broadcasts a snapshot to every connected
-client. A snapshot has everything a client needs to draw the current state:
-
-```csharp
-public sealed record SnapshotMessage(
-    long Tick,                          // tick counter
-    RoundState Round,                   // phase + seconds left
-    ScoreView Score,                    // defenders vs attacker
-    IReadOnlyList<NodeView> Nodes,      // 8 network nodes
-    IReadOnlyList<LinkView> Links,      // 8 links with cost/state/latency
-    IReadOnlyList<PacketView> Packets,  // packets currently in flight
-    ClientPanel? Client,                // ONLY if the receiver is Client
-    RouterPanel? Router,                // ONLY if the receiver is Router
-    FirewallPanel? Firewall,            // ONLY if the receiver is Firewall
-    DnsPanel? Dns,                      // ONLY if the receiver is DNS
-    AttackerPanel? Attacker);           // ONLY if the receiver is Attacker
-```
-
-**Important: exactly one panel is non-null.**
-
-When the server sends a snapshot to the Client player, `Client` is filled,
-everything else is `null`. When it sends to the Router player, `Router` is
-filled, everything else is `null`.
-
-**Why?** Because each role should only see what it's allowed to see.
-The attacker should not see the firewall's rule list. The client should not
-see the router's route table. Filtering server-side (not client-side) keeps
-players honest — the data they shouldn't see never leaves the server.
-
-**The client uses `ActivePanel`** (a computed property) to pick whichever
-panel is non-null and render it. That's the mechanism that turns a single
-generic window into four visually different role windows.
-
----
-
-## How packets animate smoothly
-
-The server sends 10 snapshots per second. That's one every **100 ms**.
-
-But the screen refreshes **60 times per second**. That's every **16 ms**.
-
-If we only redrew when a snapshot arrived, packets would appear to
-**teleport** — jump 6 frames' worth of movement at once, six times a second.
-The result is choppy.
-
-**The fix: extrapolation.**
-
-Between snapshots, the client *guesses* where each packet should be right now,
-based on:
-
-- **The last known progress** — from the most recent snapshot
-- **The time since that snapshot arrived** — measured locally
-- **The link's latency** — from the snapshot's link data
-
-The formula:
-
-```
-rendered_progress = clamp(
-    last_known_progress + (elapsed_time / link_latency),
-    0.0, 1.0
-)
-```
-
-A packet at 50% of a link, 100 ms after the snapshot, gets rendered at
-roughly 75%. When the next snapshot arrives, we reset the baseline to whatever
-the server says, and continue extrapolating from there.
-
-**Why this works smoothly:**
-
-When a packet "completes" a link (reaches progress 1.0), it appears at
-the start of the next link on the next snapshot (progress 0.0). Both positions
-are the same *physical point* — the node where the two links meet. So the
-packet appears to glide across the node without a jump.
-
-This is a standard technique used in real-time games and network
-visualizers. It's what makes 10 Hz data feel like 60 Hz motion.
-
-**Where this is implemented:** `src/PacketLand.Client/Controls/TopologyCanvas.cs`,
-in the packet-rendering `foreach` loop, and the `DispatcherTimer` that fires
-every 16 ms to trigger `InvalidateVisual()`.
-
----
-
-## What fixtures are (and why they exist)
-
-A **fixture** is a JSON file that looks exactly like a recorded server session.
-
-```
-src/PacketLand.ClientCore/fixtures/success-round/
-    client.json
-    router.json
-    firewall.json
-    dns.json
-    attacker.json
-```
-
-Each file contains:
-- 1 `WELCOME` message
-- ~60 `SNAPSHOT` messages, one per simulated tick
-
-The `client.json` has packets and a filled `Client` panel. The `router.json`
-has packets and a filled `Router` panel (route table). Same topology and packet
-motion, different panel content per role.
-
-### Why they exist
-
-**Three reasons:**
-
-1. **The server wasn't ready.** The client side needed *something* to display.
-   If we waited for the server to send real packets, we couldn't build the UI
-   at all. Fixtures let us build and test the entire client offline.
-
-2. **Fast iteration.** Changing a UI element is instant when you can see
-   the same data replay over and over. You don't wait for a round to complete
-   or a server to start. You click "run" and see the changes.
-
-3. **Testability.** Fixtures make edge cases reproducible. Want to see what
-   happens during a SYN flood? Add those packets to the fixture. Want to
-   see a DNS-poisoned response? Add those packets. The UI handles them all
-   *before* the real server can produce them.
-
-### How they're generated
-
-The `tools/GenerateFixtures` project is a small console app that writes them.
-
-It defines:
-- The topology (nodes, links)
-- A **packet schedule** — each packet has an id, a path (list of nodes),
-  a protocol, and a start tick
-- A simple rule: 2 ticks per link, progress 0.5 each tick
-
-Then it loops tick 0 → 59, computes which packets are where, and writes
-five JSON files.
-
-### How to regenerate
-
-```bash
-dotnet run --project tools/GenerateFixtures
-```
-
-Overwrites the five files. Commit the new versions.
-
-### When to touch them
-
-- **When adding a new scenario** — e.g. a SYN flood scene where many packets
-  appear at once. Add it to the schedule, regenerate.
-- **When the message format changes** — update `Envelope.cs` or `SnapshotMessage.cs`,
-  regenerate to stay in sync.
-- **When you want to test a specific visual edge case** — e.g. a link down
-  (dashed line), a suspicious packet (red dot).
-
----
-
-## The view model pattern
-
-Each window has one **view model** — a `RoleViewModel` instance. This is the
-"brain" of the window.
-
-**Responsibilities:**
-
-- Hold the current state (snapshot, phase, tick, score)
-- Run the receive loop (get messages from the connection)
-- Run the heartbeat (send PING every 5 seconds)
-- Send intents (when the player clicks a button)
-- Handle incoming errors (display `ErrorMessage` briefly)
-- Handle RoundEnd (display the summary panel)
-
-**What it does NOT do:**
-
-- Know whether the connection is mock or TCP
-- Know about UI controls, colors, or layout
-- Talk directly to the network or the file system
-
-**The separation:** The `RoleViewModel` holds state. The XAML views bind to
-that state. The `RoleWindow.axaml.cs` wires them together:
-
-```csharp
-var connection = CreateConnectionFor(role);      // either MockConnection or TcpConnection
-_viewModel = new RoleViewModel(role, connection); // inject dependency
-DataContext = _viewModel;                        // bind XAML to view model
-_ = _viewModel.RunAsync();                       // start background loop
-```
-
-This pattern is called **MVVM** (Model-View-ViewModel). It's a standard way
-of organizing UI code so that logic and presentation are separate.
-
-**Benefits:**
-- View models are testable without opening windows
-- Views can be redone without touching logic
-- Multiple views can share one view model (or vice versa)
-
----
-
-## The DataTemplate trick
-
-The window needs to display a different panel for each role. The Client sees
-`ClientPanel`, the Router sees `RouterPanel`, etc.
-
-**The naive approach** would be:
-
-```csharp
-if (role == "Client") Show(new ClientView());
-else if (role == "Router") Show(new RouterView());
-else if (role == "Firewall") Show(new FirewallView());
-else if (role == "DNS") Show(new DnsView());
-```
-
-That's fine, but it hardcodes every role. Add a new role, you edit this code.
-
-**Avalonia's `DataTemplate` approach** does it declaratively:
+Every message is an envelope `{ "v":1, "type":..., "seq":..., "action":..., "payload":... }`, framed on the
+wire as a 4-byte big-endian length followed by UTF-8 JSON. TCP is a byte stream, so framing is what tells the
+receiver where one message ends. The exact format is in [CONTRACT.md](CONTRACT.md).
+
+## 12. Snapshots and `ActivePanel`
+
+Ten times per second every client receives a snapshot of everything it may see: tick, round state, live
+score, nodes, links, packets, and **exactly one role panel** (the receiver's own). The view model exposes
+that panel as `ActivePanel`, and Avalonia's `DataTemplate` matching chooses the right view automatically:
 
 ```xml
 <ContentControl Content="{Binding ActivePanel}">
-    <ContentControl.DataTemplates>
-        <DataTemplate DataType="msg:ClientPanel"><views:ClientView /></DataTemplate>
-        <DataTemplate DataType="msg:RouterPanel"><views:RouterView /></DataTemplate>
-        <DataTemplate DataType="msg:FirewallPanel"><views:FirewallView /></DataTemplate>
-        <DataTemplate DataType="msg:DnsPanel"><views:DnsView /></DataTemplate>
-    </ContentControl.DataTemplates>
+  <ContentControl.DataTemplates>
+    <DataTemplate DataType="msg:ClientPanel"><views:ClientView /></DataTemplate>
+    <DataTemplate DataType="msg:RouterPanel"><views:RouterView /></DataTemplate>
+    <DataTemplate DataType="msg:FirewallPanel"><views:FirewallView /></DataTemplate>
+    <DataTemplate DataType="msg:DnsPanel"><views:DnsView /></DataTemplate>
+  </ContentControl.DataTemplates>
 </ContentControl>
 ```
 
-Avalonia reads `ActivePanel` (whichever one is non-null). It looks at the
-**runtime type** of that object. It matches against the `DataType` of each
-`DataTemplate`. The matching template renders.
+One generic window therefore becomes four different role windows with no `if/else` on the role.
 
-**Why this is better:**
+Snapshots are stateless: each one is the complete current state. If one is lost, the next one, 100 ms later,
+fixes everything. This is the same approach as real-time multiplayer games.
 
-- **No `if/else`** — pattern matching is done by the framework
-- **Extensible** — add a new panel type, add a new `DataTemplate`, done
-- **Type-safe** — `x:DataType` on each template ensures bindings are checked
-  at compile time
+## 13. Smooth animation by extrapolation
 
-The `ActivePanel` property in the view model is what drives this:
+The server sends 10 snapshots per second, but the screen redraws about 60 times per second. Redrawing only
+on arrival would make packets jump. Between snapshots the canvas estimates each packet's position:
 
-```csharp
-public object? ActivePanel =>
-    Snapshot?.Client is not null   ? Snapshot.Client :
-    Snapshot?.Router is not null   ? Snapshot.Router :
-    Snapshot?.Firewall is not null ? Snapshot.Firewall :
-    Snapshot?.Dns is not null      ? Snapshot.Dns :
-    null;
+```text
+rendered_progress = clamp(last_progress + elapsed_since_snapshot / link_latency, 0, 1)
 ```
 
-This returns the **one panel that's non-null** in the current snapshot.
-The `ContentControl` renders the matching view.
+When a new snapshot arrives, the baseline resets to the server's value. A packet finishing one link appears
+at the start of the next link, which is the same node, so it appears to glide through. The code is the packet loop in
+`Controls/TopologyCanvas.cs` plus a 16 ms `DispatcherTimer` that triggers redraws. Extrapolation is used
+(not interpolation) because the next position is not known until 100 ms later, which is too late to render.
+
+## 14. The view model and where the buttons live
+
+Each window has one `RoleViewModel`, the "brain" of the window:
+
+- connects through the injected `IServerConnection`, sends `JOIN`, runs the receive loop;
+- turns each message type into properties (snapshot, phase, score), log lines, error text or the round-end panel;
+- exposes one **command per button**, each of which sends an intent;
+- runs the 5-second heartbeat;
+- serializes every send behind a lock, so a heartbeat and a click can never interleave bytes on the socket.
+
+It does not know whether the connection is mock or TCP, and it knows nothing about layout or colours.
+`RoleWindow.axaml.cs` creates the connection, creates the view model, sets it as the `DataContext` and
+starts its loop. This is the MVVM pattern: logic and presentation are separate, so view models are testable
+without opening a window.
+
+**All buttons sit in `RoleWindow`'s side column, not inside the per-role views.** The panel views are rebuilt
+whenever `ActivePanel` changes, which is ten times per second, so a button placed inside one could be
+recreated in the middle of a click. The side column is never rebuilt. The per-role views are display-only.
+
+## 15. Heartbeat
+
+The server closes any connection silent for 15 s. Clients send `PING` every 5 s, which leaves a 3x margin so
+a single lost or delayed ping cannot kill the session. The server replies `PONG` with the same `seq`.
+If this breaks, sessions die after 15 s, the most common cause of "my client keeps disconnecting".
+
+## 16. Fixtures
+
+A fixture is a JSON file that looks like a recorded server session (`WELCOME` plus about 60 snapshots) for
+each role, in `src/PacketLand.ClientCore/fixtures/success-round/`. They exist for three reasons: the UI
+could be built before the server was ready, iteration is instant, and edge cases are reproducible. They are
+written by `tools/GenerateFixtures` (`dotnet run --project tools/GenerateFixtures`). They are a
+development tool, not game state: real server snapshots (use `--dump-snapshots`) are the reference for
+alerts, events and live scores.
 
 ---
 
-## The heartbeat
-
-The server has an idle timeout — 15 seconds of silence means "this client
-is dead, close the connection." This is standard network hygiene.
-
-But the client wants to stay connected even when it has nothing to say.
-The user might be thinking. The round might be slow. There's no reason to
-send a message every 15 seconds unless we're forced to.
-
-**The solution: a heartbeat.**
-
-The client sends a `PING` message every **5 seconds**. The server replies with
-`PONG`. This keeps the session "active" from the server's point of view, even
-when the client is doing nothing.
-
-**Why 5 seconds and not 14?**
-
-If we set the interval to 14 seconds, one lost ping (network blip, GC pause,
-process scheduling delay) would kill the connection. **5 seconds gives a 3x
-margin.** Two more pings arrive before the 15-second timeout would fire.
-
-**Where it's implemented:** `RoleViewModel.HeartbeatAsync()` and the
-equivalent in `AttackerCli/Program.cs`. Both start a background task that
-loops forever (until cancelled) doing `Task.Delay(5000)` then `SendAsync(PING)`.
-
-**What happens on disconnect:** The receive loop sees `null` from
-`ReceiveAsync`. The loop exits. The `finally` block sets `StatusLine = "Disconnected"`.
-The heartbeat task also cancels (it's on the same `CancellationTokenSource`).
-Clean shutdown.
-
----
-
-## What the server developer needs to know
-
-If you're building the server, here is everything the client expects from you.
-
-### 1. Message format
-
-Follow `CONTRACT.md` exactly. Specifically:
-
-- **Framing:** 4-byte big-endian length prefix, then UTF-8 JSON.
-  Reject frames over 64 KB.
-- **Property names:** camelCase (`"linkId"`, `"roundSeconds"`, `"refSeq"`).
-- **Enums:** serialized as **strings**, not numbers.
-  `"Tcp"` not `0`. `"Running"` not `2`. `"Allow"` not `0`.
-- **Nulls omitted:** Do not send `"action": null` or `"payload": null`.
-  Absent fields are the convention.
-
-### 2. Snapshot cadence
-
-**10 snapshots per second** (every 100 ms tick). The client's animation
-extrapolation assumes ~100 ms between snapshots. Slower is fine (client will
-extrapolate further), but it starts looking choppy past ~200 ms.
-
-### 3. Panel filtering
-
-**Exactly one panel per snapshot must be non-null.** The receiver's own role.
-All other panels must be `null`.
-
-**Why this matters:** The client's `ActivePanel` picks the first non-null panel.
-If you leave two panels filled (or zero), the client shows nothing, or shows
-the wrong view.
-
-### 4. Truth is server-only
-
-The `Packet` record has a `Truth` field (`Legit` or `Attack`). **This never
-goes on the wire.**
-
-The wire message is `PacketView`, which has only `Suspicious` (a boolean
-derived from detection heuristics). Suspicious can be `true` or `false` — the
-client uses it to color the packet red vs. its protocol color.
-
-If you accidentally serialize `Truth`, the client can't do anything with it
-(it's `[JsonIgnore]` on the record). But it also creates a security leak —
-clients shouldn't be able to tell truth from suspicion.
-
-### 5. Intents to implement
-
-The client already sends these. The server just needs to handle them.
-
-**Client role:**
-- `START_REQUEST` — begin the round's request for a domain
-- `RETRY` — retry a failed request
-
-**Router role:**
-- `SET_LINK_COST` — change a link's routing cost (already wired in `GameLoop.Execute`)
-- `SET_LINK_STATE` — bring a link up or down (already wired)
-
-**Firewall role:**
-- `ADD_RULE` — add a firewall rule
-- `REMOVE_RULE` — remove a rule by ID
-- `SET_DEFAULT` — change default policy (Allow / Deny)
-
-**DNS role:**
-- `FLUSH_CACHE` — clear the DNS cache
-- `SET_VALIDATION` — enable or disable validation
-
-**Attacker role:**
-- `SYN_FLOOD` — flood a target with SYN packets
-- `POISON_DNS` — poison a DNS entry
-- `DEGRADE_LINK` — degrade a link's latency and loss
-
-### 6. Errors
-
-The client expects `ErrorMessage` payloads for rejected intents. Fields:
-
-- `Code` — one of the standard codes (`ROUND_NOT_RUNNING`, `OUT_OF_RANGE`, etc.)
-- `Text` — human-readable message
-- `RefSeq` — the sequence number of the intent that failed
-
-The client displays them for 3 seconds, then clears. No correlation beyond
-that — the client can't tell which intent failed if two are sent in quick
-succession. That's fine; errors are rare.
-
-### 7. Heartbeat
-
-The client sends `PING` every 5 seconds. **Reply `PONG` with the same `seq`.**
-The server already does this in `SessionManager.OnEnvelope`.
-
-If you break `PONG`, sessions die at 15 seconds. This is by far the most
-common cause of "why does my client keep disconnecting" bugs.
-
-### 8. Round end
-
-When the round timer expires, send `ROUND_END` to all connected clients.
-Fields:
-
-- `Delivered` — did the client succeed?
-- `Reason` — why (e.g. "round complete", "SYN backlog full", "DNS poisoned")
-- `Final` — `ScoreView(Defenders, Attacker)`
-- `Trace` — list of strings, one per significant packet journey
-
-The client renders this in a panel that appears at the bottom of every window.
-
-### 9. One round per server process
-
-The current design is **one round per server process**. Once `Phase = Ended`,
-no more rounds start. If you want multiple rounds, that's a v2 feature.
-
-The client currently assumes this — after `Ended`, the round-end panel is
-shown forever. No "play again" button yet.
-
----
-
-## What's next
-
-### Client side
-
-**The client is functionally complete for this phase.** Optional polish:
-
-- **Hover / click on packets** — show tooltips or detail panels
-- **Pause / resume animation** — useful for inspecting state
-- **Speed control** — 0.5x, 1x, 2x — useful for demos
-- **`--host` / `--port` flags** — for LAN demos (currently hardcoded to `127.0.0.1:5000`)
-- **More interactivity** — Firewall's "Add rule" button, DNS's "Flush cache" button
-
-None of this is required for the project to work. It's all polish.
-
-### Server side (blocked on teammate)
-
-**Everything visual depends on the server:**
-
-- **Real packet emission** — the server needs to actually create packets
-  and put them in `SnapshotMessage.Packets`. Right now it always sends `[]`.
-  The client will animate whatever packets it receives — but none arrive.
-- **Attack processing** — the server needs to handle attacker intents.
-  Right now it silently ignores them (only Router intents are handled).
-  The attacker CLI sends commands but nothing happens.
-- **Scoring engine** — the server needs to compute `ScoreView` (Defenders vs
-  Attacker scores). Right now it always sends `(0, 0)`.
-
-**When the server is ready, the client does not need any changes.**
-Every visual element is already wired up to display whatever the server sends.
-
----
-
-## Key design decisions (and why)
-
-### Why `IServerConnection` and not direct socket calls?
-
-**Direct socket calls in the UI would couple the UI to networking.**
-Tests would need a running server. Development would block on the server
-being ready. Fixtures wouldn't be possible.
-
-**With `IServerConnection`:**
-
-- UI code is decoupled from transport
-- Tests can use `MockConnection` with any data they want
-- Real TCP is just another implementation
-- Swapping is one line
-- Demos can run offline
-
-This is a very common pattern in real applications. It's the same idea as
-dependency injection in web apps — you inject a database interface, not a
-concrete database, so you can swap in a fake for tests.
-
-### Why fixtures and not a real server for everything?
-
-**Because fixtures are more flexible, faster, and don't require coordination.**
-
-Real server: needs to be running, needs to be emitting the right data, needs
-all 5 roles joined to start. Slow iteration cycle.
-
-Fixtures: static JSON, instant load, no coordination needed. Perfect for
-UI work.
-
-**When the server is ready, we'll still use fixtures** for edge cases,
-offline demos, and CI testing.
-
-### Why 10 Hz snapshots and not packet-by-packet events?
-
-**Simpler protocol, simpler client.**
-
-If the server sent an event for every packet arrival, the client would need
-to track packet state itself, handle duplicates, reorder events, and maintain
-consistency across multiple clients. That's a distributed systems problem
-in disguise.
-
-**Snapshots are stateless.** Every snapshot contains the complete current state.
-The client doesn't accumulate — it just renders the latest snapshot. If a
-snapshot is lost, the next one arrives 100 ms later with everything you need.
-
-This is the same design as modern multiplayer games (Quake, Overwatch, etc.) —
-they send periodic state snapshots, not events.
-
-### Why extrapolation and not interpolation?
-
-**Interpolation** would be: show the packet at a position between two
-known points. But we don't know the *next* position until the *next* snapshot
-arrives — 100 ms later. That's too late for rendering at 60 fps.
-
-**Extrapolation** is: guess where the packet *will* be based on its velocity
-and elapsed time. It's a forward projection. Perfect for real-time display.
-
-The trade-off: extrapolation can overshoot. If the server says "packet is at
-progress 0.5" and we extrapolate it to 0.9, and the next snapshot says
-"actually it's at 0.6" — we jump back. **This is corrected on the next
-snapshot.** You'll see a brief "snap back" if the extrapolation overshoots.
-
-But in practice, this rarely happens because:
-- Link latency is constant (200 ms in v1)
-- The server only updates progress at tick boundaries
-- The extrapolation formula matches the server's math exactly
-
-So extrapolated positions are accurate to within one tick's worth of drift.
-Visually smooth, cheap to compute.
-
-### Why role panels filtered server-side?
-
-**Security and simplicity.**
-
-If the server sent every panel to every client, and the client *chose* to hide
-the ones it shouldn't show, a cheater could inspect the wire traffic and see
-everything. The server would have zero enforcement.
-
-By filtering on the server, the data the attacker shouldn't see **never
-leaves the server**. A malicious client couldn't intercept it because it
-doesn't arrive.
-
-This is standard security practice: **enforce on the trusted side**, not the
-client.
-
----
-
-## Where to look in the code
-
-If you want to understand the code by reading it, here's the order:
-
-### 1. Understand the data types
-
-`src/PacketLand.Core/`
-- **`Messages/Envelope.cs`** — the wrapper for every message
-- **`Messages/Snapshots.cs`** — the state a snapshot contains
-- **`Messages/Intents.cs`** — the actions a client can send
-- **`Model/Packet.cs`** — a packet (server-only truth field)
-- **`Model/Ipv4Cidr.cs`** — IP addresses and subnets
-
-### 2. Understand the network layer
-
-`src/PacketLand.ClientCore/`
-- **`IServerConnection.cs`** — the three-method interface
-- **`MockConnection.cs`** — how fixtures replay
-- **`TcpConnection.cs`** — how real TCP works
-- **`FixtureLoader.cs`** — how fixtures are loaded
-
-### 3. Understand the view model
-
-`src/PacketLand.Client/ViewModels/`
-- **`ViewModelBase.cs`** — `INotifyPropertyChanged` plumbing
-- **`RoleViewModel.cs`** — the "brain" of each window. Read this carefully.
-  It's ~150 lines and explains the whole flow.
-
-### 4. Understand the canvas
-
-`src/PacketLand.Client/Controls/`
-- **`TopologyCanvas.cs`** — drawing nodes, links, packets + animation
-
-### 5. Understand the wiring
-
-`src/PacketLand.Client/`
-- **`RoleWindow.axaml`** — the layout
-- **`RoleWindow.axaml.cs`** — creates the connection, binds to view model
-- **`Themes/RoleTheme.cs`** — colors per role
-- **`RelayCommand.cs`** — for button bindings
-
-### 6. Understand the attacker CLI
-
-`src/PacketLand.AttackerCli/`
-- **`Program.cs`** — REPL loop + background receive
-- **`CommandParser.cs`** — parses typed commands into intents
-
----
-
-## Summary
-
-**The client is built around one abstraction:** `IServerConnection`.
-
-**Everything else** — views, view models, canvas, CLI — depends only on
-that interface, not on the underlying transport.
-
-**Fixtures** are the mechanism that let us build and test the client
-without the server. They're not game state — they're development tools.
-
-**The server developer** should read `CONTRACT.md` for the wire format and
-this document for what the client needs. When the server is ready, the
-client lights up automatically.
-
-**The client is ready.** The server side is next.
+# Part 3: Together
+
+## 17. Testing
+
+| Layer | Examples |
+|---|---|
+| Unit | CIDR matching (the `10.1.10.5` bug is a permanent test), longest-prefix match, Dijkstra, TTL loops, token bucket, rolling window, DNS cache and poisoning, SYN backlog, scoring formulas |
+| Component | World flows without sockets (`WorldHarness`): clean round, reroute, poisoned DNS, firewall breakage, flood defence |
+| Integration | Real sockets (`TestServer` and `HarnessClient`): join, role isolation, bad input, disconnects, a complete flooded round |
+| Scenario | `--simulate` fixtures: determinism (same seed, same fingerprint), balance (three defences, three clearly different scores), frame-size limit under a spoofed flood |
+
+## 18. Key design decisions
+
+| Decision | Reason |
+|---|---|
+| Authoritative server, intents only | Cheating is impossible, and there is one source of truth |
+| One sequential game loop | No locks inside the simulation, and it is deterministic |
+| Snapshots instead of per-packet events | Stateless clients, self-healing after a lost message |
+| Filter on the server, not the client | Hidden data never reaches a player who must not see it |
+| Stateless firewall with an explicit return rule | Simple, and a real-world lesson |
+| Humans for every role, no bots | The project is about networking, not AI. Timing and balance come from rules. |
+| `IServerConnection` abstraction | Mock and TCP are interchangeable, so the UI was built before the server |
+| Fixed topology with two routes to the server | The router always has a real choice when a link is degraded |
+| Seeded randomness | Reproducible games, bugs and balance checks |
+
+## 19. Known limitations
+
+- One round per server run. Restart the server for another round.
+- No reconnect: a disconnected role is freed and the window must be reopened.
+- No authentication or encryption.
+- GUI and attacker terminal connect to `127.0.0.1:5000` (`--host` / `--port` are specified but not yet implemented).
+- One topology, one domain, one request per round.
+- A snapshot lists at most 200 packets, with the player's own request first.
+
+## 20. Where to read the code
+
+1. `CONTRACT.md`, then `Core/Messages/` and `Core/Model/`
+2. `Server/Net/` (sockets), then `Server/Sim/GameLoop.cs` and `World.cs`
+3. `Server/Sim/WorldBuilder.cs` (the cast), then a role such as `Roles/FirewallRole.cs`
+4. `Server/Engines/` (routing, firewall, security, scoring)
+5. `ClientCore/IServerConnection.cs`, `TcpConnection.cs`, `MockConnection.cs`
+6. `Client/ViewModels/RoleViewModel.cs`, `RoleWindow.axaml`, `Controls/TopologyCanvas.cs`
+7. `AttackerCli/Program.cs` and `CommandParser.cs`
