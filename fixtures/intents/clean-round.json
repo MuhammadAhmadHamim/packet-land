@@ -1,0 +1,6 @@
+{
+    "maxTicks": 600,
+    "steps": [
+      { "tick": 0, "role": "Client", "action": "START_REQUEST", "payload": { "domain": "example.com" } }
+    ]
+}
