@@ -322,6 +322,7 @@ PacketLand/
 │   ├── PacketLand.ClientCore/    client networking (IServerConnection, TCP and mock)
 │   ├── PacketLand.Client/        the Avalonia GUI
 │   └── PacketLand.AttackerCli/   the attacker terminal
+|
 ├── fixtures/intents/             recorded intent scripts for --simulate
 ├── tools/GenerateFixtures/       writes the recorded client fixtures
 ├── scripts/                      launchers
