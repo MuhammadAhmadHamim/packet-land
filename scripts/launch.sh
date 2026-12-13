@@ -6,7 +6,7 @@ PORT="${2:-5000}"
 MODE="${3:-all}"        # "all" or "server-only"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-dotnet build "$ROOT/PacketLand.sln" -c Release --nologo -v quiet
+dotnet build "$ROOT/PacketLand.slnx" -c Release --nologo -v quiet
 
 run() { dotnet run --no-build -c Release --project "$ROOT/src/$1" -- "${@:2}"; }
 

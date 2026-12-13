@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 
 Write-Host "Building..."
-dotnet build "$root\PacketLand.sln" -c Release --nologo -v quiet
+dotnet build "$root\PacketLand.slnx" -c Release --nologo -v quiet
 if ($LASTEXITCODE -ne 0) { throw "Build failed." }
 
 function Start-Proj([string]$Project, [string[]]$ProgramArgs) {
