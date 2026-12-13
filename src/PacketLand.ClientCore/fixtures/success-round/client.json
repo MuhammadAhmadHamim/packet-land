@@ -1,0 +1,78 @@
+[
+  {
+    "v": 1,
+    "type": "WELCOME",
+    "seq": 1,
+    "payload": { "playerId": "P1", "role": "Client", "tickMs": 100, "roundSeconds": 120 }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 2,
+    "payload": {
+      "tick": 1,
+      "round": { "phase": "Waiting", "secondsLeft": 0 },
+      "score": { "defenders": 0, "attacker": 0 },
+      "nodes": [],
+      "links": [],
+      "packets": [],
+      "client": { "status": "Idle", "attempts": 0 }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 3,
+    "payload": {
+      "tick": 10,
+      "round": { "phase": "Countdown", "secondsLeft": 5 },
+      "score": { "defenders": 0, "attacker": 0 },
+      "nodes": [],
+      "links": [],
+      "packets": [],
+      "client": { "status": "Idle", "attempts": 0 }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 4,
+    "payload": {
+      "tick": 60,
+      "round": { "phase": "Running", "secondsLeft": 120 },
+      "score": { "defenders": 0, "attacker": 0 },
+      "nodes": [],
+      "links": [],
+      "packets": [],
+      "client": { "status": "ResolvingDns", "attempts": 1 }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 5,
+    "payload": {
+      "tick": 65,
+      "round": { "phase": "Running", "secondsLeft": 115 },
+      "score": { "defenders": 0, "attacker": 0 },
+      "nodes": [],
+      "links": [],
+      "packets": [],
+      "client": { "status": "Handshaking", "attempts": 1 }
+    }
+  },
+  {
+    "v": 1,
+    "type": "SNAPSHOT",
+    "seq": 6,
+    "payload": {
+      "tick": 70,
+      "round": { "phase": "Running", "secondsLeft": 110 },
+      "score": { "defenders": 10, "attacker": 0 },
+      "nodes": [],
+      "links": [],
+      "packets": [],
+      "client": { "status": "Succeeded", "attempts": 1, "latencyMs": 40 }
+    }
+  }
+]

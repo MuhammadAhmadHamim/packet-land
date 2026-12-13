@@ -1,0 +1,13 @@
+{
+    "maxTicks": 1200,
+    "steps": [
+      { "tick": 0, "role": "Firewall", "action": "ADD_RULE",
+        "payload": { "rule": { "id": 0, "protocol": "Tcp", "destination": "203.0.113.0/24",
+                               "destinationPort": 443, "synOnly": true, "action": "Deny", "limitPerSecond": 0 } } },
+      { "tick": 0, "role": "Firewall", "action": "ADD_RULE",
+        "payload": { "rule": { "id": 0, "protocol": "Tcp", "source": "10.0.0.0/24", "destination": "203.0.113.0/24",
+                               "destinationPort": 443, "synOnly": true, "action": "Allow", "limitPerSecond": 0 } } },
+      { "tick": 10, "role": "Attacker", "action": "SYN_FLOOD", "payload": { "rate": 300, "spoof": false } },
+      { "tick": 30, "role": "Client", "action": "START_REQUEST", "payload": { "domain": "example.com" } }
+    ]
+}
