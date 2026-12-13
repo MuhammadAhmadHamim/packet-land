@@ -1,7 +1,8 @@
-using System.Text.Json;
 using PacketLand.Core.Messages;
 using PacketLand.Core.Model;
+using PacketLand.Server.Engines;
 using PacketLand.Server.Net;
+using PacketLand.Server.Trace;
 
 namespace PacketLand.Server.Sim;
 
@@ -33,8 +34,14 @@ public sealed class GameLoop{
     public async Task RunAsync(CancellationToken ct){
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(_config.TickMs));
         try{
-            while (await timer.WaitForNextTickAsync(ct))
-                Step();
+            while (await timer.WaitForNextTickAsync(ct)){
+                try{
+                    Step();
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException){
+                    Console.Error.WriteLine($"[tick {_tick}] {ex}");
+                }
+            }
         }
         catch (OperationCanceledException){
         }
@@ -49,36 +56,8 @@ public sealed class GameLoop{
 
     private void DrainIntents(){
         while (_sessions.Intents.TryRead(out var pending))
-            Apply(pending);
+            World.Dispatch(pending.Session, pending.Role, pending.Envelope, _phase == RoundPhase.Running);
     }
-
-    private void Apply(PendingIntent pending){
-        var (session, role, envelope) = pending;
-        var action = envelope.Action;
-
-        if (action is null || !IsKnownAction(action)){
-            session.SendError(ErrorCodes.UnknownAction, $"Unknown action {action}.", envelope.Seq);
-            return;
-        }
-        if (!IntentPermissions.IsAllowed(role, action)){
-            session.SendError(ErrorCodes.NotYourAction, $"{role} cannot {action}.", envelope.Seq);
-            return;
-        }
-        if (_phase != RoundPhase.Running){
-            session.SendError(ErrorCodes.RoundNotRunning, "No round is running.", envelope.Seq);
-            return;
-        }
-
-        try{
-            World.ApplyIntent(session, role, action, envelope);
-        }
-        catch (Exception ex) when (ex is JsonException or InvalidDataException){
-            session.SendError(ErrorCodes.BadPayload, $"Bad payload for {action}.", envelope.Seq);
-        }
-    }
-
-    private static bool IsKnownAction(string action) =>
-        Enum.GetValues<RoleType>().Any(r => IntentPermissions.IsAllowed(r, action));
 
     private void AdvancePhase(){
         switch (_phase){
@@ -114,7 +93,10 @@ public sealed class GameLoop{
     }
 
     private void SendRoundEnd(RoundOutcome outcome){
-        var message = new RoundEndMessage(outcome.Delivered, outcome.Reason, new ScoreView(0, 0), []);
+        var score = ScoringEngine.Compute(World);
+        var trace = PacketTrace.Build(World, outcome, score);
+        var message = new RoundEndMessage(outcome.Delivered, outcome.Reason,
+                                          new ScoreView(score.Defenders, score.Attacker), trace);
 
         foreach (var session in _sessions.JoinedSessions())
             session.Send(Envelope.Create(MessageTypes.RoundEnd, _tick, message));
@@ -125,28 +107,44 @@ public sealed class GameLoop{
             ? (_ticksLeft + _config.TicksPerSecond - 1) / _config.TicksPerSecond
             : 0;
 
+    private static bool Receives(EventAudience audience, RoleType? role) => audience switch{
+        EventAudience.Everyone => true,
+        EventAudience.Attacker => role == RoleType.Attacker,
+        _ => role != RoleType.Attacker,
+    };
+
     private void Broadcast(){
         var round = new RoundState(_phase, SecondsLeft());
         var sessions = _sessions.JoinedSessions();
 
         foreach (var pending in World.DrainEvents()){
             var message = new EventMessage(_tick, pending.Severity, pending.Text, pending.PacketId);
-            foreach (var session in sessions.Where(s => s.Role != RoleType.Attacker))
+            foreach (var session in sessions.Where(s => Receives(pending.Audience, s.Role)))
                 session.Send(Envelope.Create(MessageTypes.Event, _tick, message));
+        }
+
+        foreach (var alert in World.DrainAlerts()){
+            var message = new AlertMessage(_tick, alert.Kind, alert.Text);
+            foreach (var session in sessions.Where(s => s.Role != RoleType.Attacker))
+                session.Send(Envelope.Create(MessageTypes.Alert, _tick, message));
+        }
+
+        var scoreView = new ScoreView(0, 0);
+        if (_phase is RoundPhase.Running or RoundPhase.Ended){
+            var score = ScoringEngine.Compute(World);
+            scoreView = new ScoreView(score.Defenders, score.Attacker);
         }
 
         foreach (var session in sessions){
             if (session.Role is not { } role) continue;
 
-            var snapshot = SnapshotBuilder.Build(_tick, round, role, World);
+            var snapshot = SnapshotBuilder.Build(_tick, round, scoreView, role, World);
             session.Send(Envelope.Create(MessageTypes.Snapshot, _tick, snapshot));
         }
 
         if (_dumper is not null && _tick % _config.TicksPerSecond == 0){
             foreach (var role in Enum.GetValues<RoleType>())
-                _dumper.Write(_tick, role, SnapshotBuilder.Build(_tick, round, role, World));
+                _dumper.Write(_tick, role, SnapshotBuilder.Build(_tick, round, scoreView, role, World));
         }
-
-        World.RemoveDropped();
     }
 }
