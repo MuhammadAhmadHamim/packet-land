@@ -14,9 +14,23 @@ var seed = int.Parse(Arg(args, "--seed") ?? "42");
 var bind = IPAddress.Parse(Arg(args, "--bind") ?? "127.0.0.1");
 var autostart = !Flag(args, "--no-autostart");
 var dumpDir = Arg(args, "--dump-snapshots");
+var simulatePath = Arg(args, "--simulate");
 
 var topology = Topology.Load(Path.Combine(AppContext.BaseDirectory, "Config", "topology.json"));
 var config = new GameConfig(AutoStart: autostart, Seed: seed);
+
+if (simulatePath is not null){
+    var result = HeadlessRunner.Run(HeadlessRunner.LoadScenario(simulatePath), config, topology);
+
+    Console.WriteLine($"RESULT: {(result.Outcome.Delivered ? "DELIVERED" : "FAILED")} - {result.Outcome.Reason}");
+    Console.WriteLine($"SCORE: defenders {result.Score.Defenders}, attacker {result.Score.Attacker}");
+    Console.WriteLine($"FINGERPRINT: {result.Fingerprint}");
+    Console.WriteLine();
+    foreach (var line in result.Trace) Console.WriteLine(line);
+    foreach (var error in result.Errors) Console.WriteLine($"REJECTED: {error}");
+    return;
+}
+
 var sessions = new SessionManager(config);
 var host = new TcpListenerHost(bind, port, sessions);
 var loop = new GameLoop(config, topology, sessions, dumpDir is null ? null : new SnapshotDumper(dumpDir));
