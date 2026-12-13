@@ -65,4 +65,9 @@ public sealed class HarnessClient : IAsyncDisposable{
     }
 
     private long NextSeq() => Interlocked.Increment(ref _seq);
+
+    public async Task SendBytesAsync(byte[] bytes){
+        await _stream.WriteAsync(bytes);
+        await _stream.FlushAsync();
+    }
 }

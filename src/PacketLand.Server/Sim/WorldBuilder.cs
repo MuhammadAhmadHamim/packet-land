@@ -8,8 +8,10 @@ public static class WorldBuilder{
         var world = new World(config, topology, rng);
 
         var client = new ClientRole();
+        var traffic = new TrafficGenerator();
         world.AddRole(client);
-        world.AddNode(NodeIds.Client, client);
+        world.AddTickable(traffic);
+        world.AddNode(NodeIds.Client, new ClientNode(client, traffic));
 
         var dns = new DnsServerRole(config.TicksPerSecond);
         world.AddRole(dns);
@@ -20,6 +22,7 @@ public static class WorldBuilder{
         world.AddNode(NodeIds.Firewall, firewall);
 
         world.AddRole(new RouterRole());
+        world.AddRole(new AttackerRole());
 
         world.AddNode(NodeIds.Web, new SimServer(config));
         world.AddNode(NodeIds.Attacker, new AttackerNode());
