@@ -1,9 +1,8 @@
 {
-    "maxTicks": 1200,
-    "steps": [
-      { "tick": 10, "role": "Attacker", "action": "SYN_FLOOD", "payload": { "rate": 300, "spoof": false } },
-      { "tick": 30, "role": "Client", "action": "START_REQUEST", "payload": { "domain": "example.com" } },
-      { "tick": 140, "role": "Client", "action": "RETRY" },
-      { "tick": 250, "role": "Client", "action": "RETRY" }
-    ]
+  "maxTicks": 1200,
+  "steps": [
+    { "tick": 0, "role": "Firewall", "action": "REMOVE_RULE", "payload": { "ruleId": 1 } },
+    { "tick": 0, "role": "Firewall", "action": "REMOVE_RULE", "payload": { "ruleId": 2 } },
+    { "tick": 5, "role": "Client", "action": "START_REQUEST", "payload": { "domain": "example.com" } }
+  ]
 }
