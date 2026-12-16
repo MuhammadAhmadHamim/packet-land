@@ -19,8 +19,12 @@ public partial class RoleWindow : Window {
         Title = $"PacketLand · {role}";
 
         var connection = CreateConnectionFor(role);
-        _viewModel = new RoleViewModel(role, connection);
+        var address = connection is MockConnection
+        ? "offline (recorded data)"
+        : ConnectionOptions.Current.Endpoint;
+        _viewModel = new RoleViewModel(role, connection, address);
         DataContext = _viewModel;
+        Title = $"PacketLand: {role} @ {address}";
         _ = _viewModel.RunAsync();
     }
 
@@ -45,6 +49,6 @@ public partial class RoleWindow : Window {
             }
         }
 
-        return new TcpConnection("127.0.0.1", 5000);
+        return new TcpConnection(ConnectionOptions.Current.Host, ConnectionOptions.Current.Port);
     }
 }

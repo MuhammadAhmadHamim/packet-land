@@ -1,6 +1,13 @@
+# One PC, everything:          scripts\launch.ps1
+# Host PC for a LAN game:      scripts\launch.ps1 -Lan -Roles Client,Router -NoAttacker
+# Guest PC with two windows:   scripts\launch.ps1 -Join 192.168.1.20 -Roles Firewall,Dns -NoAttacker
+# Guest PC, attacker only:     scripts\launch.ps1 -Join 192.168.1.20 -Roles ""
 param(
-    [string]$ServerHost = "127.0.0.1",   # $Host is a reserved name in PowerShell
     [int]$Port = 5000,
+    [string]$Join = "",                                   # address of the PC running the server
+    [switch]$Lan,                                         # accept connections from other PCs
+    [string[]]$Roles = @("Client", "Router", "Firewall", "Dns"),   # GUI windows to open here
+    [switch]$NoAttacker,                                  # do not open the attacker terminal here
     [switch]$ServerOnly,
     [switch]$NoAutostart
 )
@@ -23,11 +30,23 @@ function Start-Proj([string]$Project, [string[]]$ProgramArgs) {
     Start-Process dotnet -ArgumentList $all
 }
 
-$serverArgs = @("--port", "$Port", "--bind", $ServerHost)
-if ($NoAutostart) { $serverArgs += "--no-autostart" }
-Start-Proj "PacketLand.Server" $serverArgs
+$serverAddress = if ($Join) { $Join } else { "127.0.0.1" }
+$roleList = ($Roles | Where-Object { $_ -and $_.Trim() }) -join ","
 
-if ($ServerOnly) { return }
+if (-not $Join) {
+    $bind = if ($Lan) { "0.0.0.0" } else { "127.0.0.1" }
+    $serverArgs = @("--port", "$Port", "--bind", $bind)
+    if ($NoAutostart) { $serverArgs += "--no-autostart" }
+    Start-Proj "PacketLand.Server" $serverArgs
 
-Start-Proj "PacketLand.Client"      @("--host", $ServerHost, "--port", "$Port", "--roles", "Client,Router,Firewall,Dns")
-Start-Proj "PacketLand.AttackerCli" @("--host", $ServerHost, "--port", "$Port")
+    if ($Lan) { Write-Host "Server window opened. It prints the addresses other PCs should use." }
+    if ($ServerOnly) { return }
+}
+
+if ($roleList.Length -gt 0) {
+    Start-Proj "PacketLand.Client" @("--host", $serverAddress, "--port", "$Port", "--roles", $roleList)
+}
+
+if (-not $NoAttacker) {
+    Start-Proj "PacketLand.AttackerCli" @("--host", $serverAddress, "--port", "$Port")
+}

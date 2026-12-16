@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Net.Sockets;
 using Avalonia.Threading;
 using PacketLand.Client.Themes;
 using PacketLand.ClientCore;
@@ -25,12 +26,14 @@ public sealed class RoleViewModel : ViewModelBase{
     // 2. Private state (the window cannot see these directly)
     // ------------------------------------------------------------------
     private readonly IServerConnection _connection;
+    private readonly string _endpoint;                           // e.g. "192.168.1.20:5000"
     private readonly CancellationTokenSource _cts = new();       // Stop() cancels everything
     private readonly SemaphoreSlim _sendLock = new(1, 1);        // lets only one send happen at a time
     private long _seq = 10;                                      // counter for message numbers
     private int _tickMs = 100;                                   // real value arrives in WELCOME
+    private volatile bool _joined;                               // true once the server sent WELCOME
 
-    private string _statusLine = "Connecting…";
+    private string _statusLine;
     private long _tick;
     private string _phase = "—";
     private string _score = "0 / 0";
@@ -46,6 +49,9 @@ public sealed class RoleViewModel : ViewModelBase{
     public long   Tick       { get => _tick;       private set => SetProperty(ref _tick, value); }
     public string Phase      { get => _phase;      private set => SetProperty(ref _phase, value); }
     public string Score      { get => _score;      private set => SetProperty(ref _score, value); }
+
+    // Where this window is connected, e.g. "192.168.1.20:5000". Never changes.
+    public string ServerAddress { get; }
 
     // The newest snapshot from the server: everything this player is allowed to see.
     public SnapshotMessage? Snapshot{
@@ -124,9 +130,13 @@ public sealed class RoleViewModel : ViewModelBase{
     public RelayCommand FlushDnsCommand { get; }
     public RelayCommand ToggleDnsValidationCommand { get; }
 
-    public RoleViewModel(string roleName, IServerConnection connection){
+    // endpoint is only used for display ("192.168.1.20:5000"); the connection itself is already built.
+    public RoleViewModel(string roleName, IServerConnection connection, string endpoint = ""){
         RoleName = roleName;
         _connection = connection;
+        _endpoint = endpoint;
+        ServerAddress = endpoint;
+        _statusLine = endpoint.Length == 0 ? "Connecting…" : $"Connecting to {endpoint}…";
         Theme = RoleTheme.For(roleName);
 
         // Client
@@ -223,10 +233,19 @@ public sealed class RoleViewModel : ViewModelBase{
             // Stop() was called: normal shutdown.
         }
         catch (Exception ex){
-            await Dispatcher.UIThread.InvokeAsync(() => ErrorMessage = $"Connection error: {ex.Message}");
+            var where = _endpoint.Length == 0 ? "the server" : _endpoint;
+            var text = ex is SocketException or IOException
+                ? $"Could not stay connected to {where}: {ex.Message}"
+                : $"Connection error: {ex.Message}";
+
+            if (!_joined)
+                text += " Check the address, that the server is running, and that its firewall allows the port.";
+
+            await Dispatcher.UIThread.InvokeAsync(() => ErrorMessage = text);
         }
         finally{
-            await Dispatcher.UIThread.InvokeAsync(() => StatusLine = "Disconnected");
+            var status = _endpoint.Length == 0 ? "Disconnected" : $"Disconnected from {_endpoint}";
+            await Dispatcher.UIThread.InvokeAsync(() => StatusLine = status);
         }
     }
 
@@ -305,6 +324,7 @@ public sealed class RoleViewModel : ViewModelBase{
     }
 
     private void OnWelcome(WelcomeMessage welcome){
+        _joined = true;
         _tickMs = welcome.TickMs;
         StatusLine = $"Joined as {welcome.Role}";
     }

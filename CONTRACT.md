@@ -1,16 +1,20 @@
-# PacketLand Contract v2
+# PacketLand Contract v3
 
 The exact agreement between the server and every client. Frozen on Day 1. After that: additive changes
 only (add fields, never rename or remove), through a pull request the other member approves.
 
 ## 1. Transport
 
-- TCP, default host `127.0.0.1`, default port `5000`.
+- TCP. The server's address and port are chosen by the server's `--bind` and `--port` arguments
+  (default `127.0.0.1` and `5000`), and by the clients' `--host` and `--port` arguments (same defaults).
+  Clients and server may run on the same PC or on different PCs of one network.
 - Frame = 4-byte big-endian length + UTF-8 JSON. Length 1..65536. Any other length is a violation and the connection is closed.
 - One writer per socket at a time.
 - Heartbeat: the client sends `PING` every 5 s and the server replies `PONG` with the same `seq`.
   15 s of silence = the server closes the connection and frees the role.
 - A wrong protocol version gets `ERROR BAD_PAYLOAD`, then the connection is closed.
+- The server accepts connections from other PCs only when started with `--bind 0.0.0.0` (or a specific
+  LAN address). The host's firewall must allow inbound TCP on the chosen port.
 
 ## 2. Envelope
 
@@ -47,7 +51,7 @@ only (add fields, never rename or remove), through a pull request the other memb
 1. Connect and send `JOIN` with a name and a role.
 2. The server replies `WELCOME`, or `ERROR ROLE_TAKEN`. A second `JOIN` on the same connection gets `ERROR BAD_PAYLOAD`.
 3. `SNAPSHOT`s start immediately (phase `Waiting`).
-4. When all 5 roles have joined: phase `Countdown` (5 s), then `Running` (up to 120 s).
+4. When all 5 roles have joined (from any PCs): phase `Countdown` (5 s), then `Running` (up to 120 s).
 5. The round ends on the first outcome: the request is delivered, the client runs out of attempts, the
    client's traffic is redirected to the attacker, or the 120 s timer runs out.
 6. `ROUND_END` is sent once and the phase becomes `Ended`. Snapshots keep arriving. One round per server run.
@@ -85,7 +89,7 @@ A command that fails validation does not start a cooldown.
 | Code | When |
 |---|---|
 | `NOT_JOINED` | An intent was sent before a successful `JOIN` |
-| `ROLE_TAKEN` | The requested role already has a player |
+| `ROLE_TAKEN` | The requested role already has a player (on any PC) |
 | `NOT_YOUR_ACTION` | The action belongs to another role |
 | `UNKNOWN_ACTION` | The action name does not exist |
 | `BAD_PAYLOAD` | Malformed JSON body, bad version, unexpected message type, bad address text |
@@ -174,6 +178,9 @@ timeline of events, and drops grouped by place and reason, with the attack-versu
 
 The primary path is R1, R2, FW (cost 2). The backup is R1, R3, FW (cost 4).
 
+These are addresses **inside the simulation**. They have nothing to do with the real addresses of the PCs
+that run the game.
+
 ## 11. Game constants clients can rely on
 
 | Rule | Value |
@@ -194,10 +201,21 @@ The primary path is R1, R2, FW (cost 2). The backup is R1, R3, FW (cost 4).
 | Program | Arguments |
 |---|---|
 | Server | `--port 5000` `--bind 127.0.0.1` `--seed 42` `--no-autostart` `--dump-snapshots DIR` `--simulate FILE` |
-| Client (Avalonia) | `--roles Client,Router,Firewall,Dns` `--use-fixtures`; `--host` and `--port` are specified but not yet implemented |
-| AttackerCli | `--use-fixtures`; `--host` and `--port` are specified but not yet implemented |
+| Client (Avalonia) | `--host 127.0.0.1` `--port 5000` `--roles Client,Router,Firewall,Dns` `--use-fixtures` |
+| AttackerCli | `--host 127.0.0.1` `--port 5000` `--use-fixtures` |
 
-The server starts the countdown automatically once all roles have joined. A leftover `--autostart` flag is ignored.
+Details:
+
+- **`--bind`** (server): `127.0.0.1` accepts this PC only (the default). `0.0.0.0` accepts every PC that can
+  reach it, and the server then prints this PC's IPv4 addresses. A value that is not an IPv4 address prints an
+  error and the server does not start.
+- **`--host`** (clients): the server's address, normally an IPv4 address such as `192.168.1.20`. Default `127.0.0.1`.
+- **`--port`** (server and clients): 1 to 65535. Default `5000`.
+- Client flag names are not case sensitive, and `--host=value` is accepted as well as `--host value`.
+  A missing or invalid value prints an error and the client exits with code 2.
+- `--host` and `--port` are read by the shared `ConnectionOptions` class (`ClientCore`), so the GUI and the
+  attacker terminal behave identically.
+- The server starts the countdown automatically once all roles have joined. A leftover `--autostart` flag is ignored.
 
 ## 13. Change rules
 

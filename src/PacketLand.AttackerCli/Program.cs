@@ -10,7 +10,7 @@ var useFixtures = args.Contains("--use-fixtures");
 
 IServerConnection connection = useFixtures
     ? new MockConnection(FixtureLoader.LoadBundled("success-round/attacker.json"))
-    : new TcpConnection("127.0.0.1", 5000);
+    : new TcpConnection(ConnectionOptions.Current.Host, ConnectionOptions.Current.Port);
 
 await connection.ConnectAsync(default);
 
@@ -130,4 +130,3 @@ static void PrintHelp() {
     Console.WriteLine("  quit                             exit");
     Console.WriteLine();
 }
-

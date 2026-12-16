@@ -26,14 +26,16 @@ PacketLand has two separate "networks", and keeping them apart is the key to und
 
 | | Real network | Simulated network |
 |---|---|---|
-| What it is | TCP connections between players and the server | The "Internet" inside the game: client, routers, firewall, DNS, web server, links |
+| What it is | TCP connections between players and the server, on one PC or across a LAN | The "Internet" inside the game: client, routers, firewall, DNS, web server, links |
 | Implemented with | `TcpListener`, `TcpClient`, `NetworkStream` | Plain C# objects inside `World` |
 | What travels | Control messages: `JOIN`, `INTENT`, `SNAPSHOT`, ... | Simulated packets (an object whose `Progress` grows each tick) |
 | Where | `Net/TcpListenerHost.cs`, `Net/PlayerSession.cs`, `Core/Net/Framing.cs`, `ClientCore/TcpConnection.cs` | `Sim/World.cs`, `Sim/Link.cs`, `Engines/*`, `Roles/*` |
 
 A running game with four GUI windows and the attacker terminal has **one listening socket and five
-accepted connections** on port 5000. Each client also uses its own random high port. You can check it with
-`netstat -ano | findstr :5000`: one `LISTENING` and ten `ESTABLISHED` lines (five connections, each shown from both ends on loopback).
+accepted connections** on port 5000. Each client also uses its own random high port. On one PC you can
+check it with `netstat -ano | findstr :5000`: one `LISTENING` and ten `ESTABLISHED` lines (five
+connections, each shown from both ends on loopback). When the players are on different PCs, the host
+lists the other PCs' addresses instead.
 
 The simulated routers, firewall and links have no sockets at all. A "link" is an object, and a packet
 "crossing" it is a number going from 0 to 1.
@@ -48,7 +50,7 @@ The simulated routers, firewall and links have no sockets at all. A "link" is an
  GUI window (Firewall)  ──┼── TCP :5000 ──►  PacketLand.Server
  GUI window (DNS)       ──┤                  ┌──────────────────────────────────────┐
  Attacker terminal      ──┘                  │ Net      sessions, framing, heartbeat │
-                                             │ Loop     100 ms tick, phases          │
+ (same PC or other PCs)                      │ Loop     100 ms tick, phases          │
  Each client sends INTENTs ──────────────►   │ World    packets, links, node devices │
  Each client receives SNAPSHOTs, EVENTs,     │ Engines  routing, firewall, security, │
  ALERTs, ERRORs, ROUND_END ◄──────────────   │          scoring                      │
@@ -63,7 +65,7 @@ PacketLand/
 ├─ Directory.Build.props              shared build settings
 ├─ README.md  ARCHITECTURE.md  CONTRACT.md  scoring.md  DEMO.md
 ├─ fixtures/intents/                  recorded scenarios for --simulate
-├─ scripts/                           launch.ps1, launch.sh
+├─ scripts/                           launch.ps1, launch.sh (one PC, LAN host, LAN guest)
 ├─ src/
 │  ├─ PacketLand.Core/                shared by everyone (the contract)
 │  │   Model/      Packet, Enums, Ipv4Cidr, NodeIds
@@ -81,7 +83,8 @@ PacketLand/
 │  │   Tcp/        TcpConnectionManager
 │  │   Trace/      EventLog, PacketTrace
 │  │   Config/     topology.json
-│  ├─ PacketLand.ClientCore/          IServerConnection, TcpConnection, MockConnection, fixtures
+│  ├─ PacketLand.ClientCore/          IServerConnection, TcpConnection, MockConnection,
+│  │                                  ConnectionOptions, fixtures
 │  ├─ PacketLand.Client/              Avalonia GUI
 │  └─ PacketLand.AttackerCli/         terminal attacker
 ├─ tests/                             Core, Server, ClientCore, AttackerCli test projects
@@ -114,6 +117,7 @@ PacketLand/
   interleave. A slow client loses its oldest queued snapshots instead of stalling the server.
 - A **15 s idle timeout** drops silent connections. Clients keep alive with `PING` every 5 s.
 - A tick that throws is logged and skipped, so one bug cannot kill the server.
+- The listener binds to `--bind`: `127.0.0.1` accepts this PC only, `0.0.0.0` accepts every PC that can reach it.
 
 ### Phases
 
@@ -265,6 +269,22 @@ public interface IServerConnection : IAsyncDisposable
 `RoleViewModel` never knows which one it has. That is what made it possible to build the whole UI before
 the server existed. Switching is one line in `RoleWindow.axaml.cs`, driven by `--use-fixtures`.
 
+### Where the server address comes from
+
+`ConnectionOptions` (in `ClientCore`) reads `--host` and `--port` from the process's own command line, once,
+and both clients use it:
+
+```csharp
+new TcpConnection(ConnectionOptions.Current.Host, ConnectionOptions.Current.Port)
+```
+
+- Defaults are `127.0.0.1` and `5000`, so the one-PC setup needs no flags.
+- Flag names are not case sensitive, and `--host=value` works too. Other flags are ignored by this parser,
+  because each program reads its own (`--roles`, `--use-fixtures`).
+- A bad value prints an error and exits with code 2, instead of crashing later with a socket error.
+- It lives in `ClientCore` so the GUI and the terminal read the address the same way, and it is unit-tested
+  without any UI (`ConnectionOptionsTests`).
+
 ## 11. Message flow
 
 ```text
@@ -330,7 +350,9 @@ Each window has one `RoleViewModel`, the "brain" of the window:
 - turns each message type into properties (snapshot, phase, score), log lines, error text or the round-end panel;
 - exposes one **command per button**, each of which sends an intent;
 - runs the 5-second heartbeat;
-- serializes every send behind a lock, so a heartbeat and a click can never interleave bytes on the socket.
+- serializes every send behind a lock, so a heartbeat and a click can never interleave bytes on the socket;
+- knows the server address only to display it (`ServerAddress`, shown as `Server: host:port`) and to
+  explain connection failures ("Could not stay connected to 192.168.1.20:5000 ...").
 
 It does not know whether the connection is mock or TCP, and it knows nothing about layout or colours.
 `RoleWindow.axaml.cs` creates the connection, creates the view model, sets it as the `DataContext` and
@@ -345,7 +367,8 @@ recreated in the middle of a click. The side column is never rebuilt. The per-ro
 
 The server closes any connection silent for 15 s. Clients send `PING` every 5 s, which leaves a 3x margin so
 a single lost or delayed ping cannot kill the session. The server replies `PONG` with the same `seq`.
-If this breaks, sessions die after 15 s, the most common cause of "my client keeps disconnecting".
+If this breaks, sessions die after 15 s, the most common cause of "my client keeps disconnecting". Over
+Wi-Fi the same margin absorbs short network hiccups.
 
 ## 16. Fixtures
 
@@ -360,16 +383,40 @@ alerts, events and live scores.
 
 # Part 3: Together
 
-## 17. Testing
+## 17. Running on several PCs
+
+Nothing in the game logic knows how many PCs are involved. The only differences are addresses:
+
+| Piece | One PC | Several PCs |
+|---|---|---|
+| Server listens on | `127.0.0.1` (loopback only) | `0.0.0.0` (`--bind` or the launcher's `-Lan`) |
+| Clients connect to | `127.0.0.1:5000` (the default) | The host's LAN address: `--host 192.168.1.20 --port 5000` |
+| Who starts the round | Automatically, when five roles have joined | The same: roles may come from any PC |
+
+Why this works without further changes:
+
+- **The server owns the only clock.** Players send intents and receive snapshots, so there is nothing to
+  synchronise between PCs and no player can run ahead of another.
+- **Messages are small.** A snapshot is a few KB at 10 per second, which any LAN handles easily.
+- **The protocol is self-contained.** Version, framing and role validation are all in the messages, so a
+  client on another machine behaves exactly like one on the same machine. The only requirement is that every PC
+  runs the same commit, so the message types match.
+
+What the operator must handle (all environmental, none of it code): the host's firewall must allow the port,
+the network must allow PC-to-PC traffic, and each role may be held by only one connection (`ROLE_TAKEN`
+otherwise). The launcher scripts have `-Lan` and `-Join` modes for this, and the server prints the addresses
+other PCs should use when it is started with `--bind 0.0.0.0`.
+
+## 18. Testing
 
 | Layer | Examples |
 |---|---|
-| Unit | CIDR matching (the `10.1.10.5` bug is a permanent test), longest-prefix match, Dijkstra, TTL loops, token bucket, rolling window, DNS cache and poisoning, SYN backlog, scoring formulas |
+| Unit | CIDR matching (the `10.1.10.5` bug is a permanent test), longest-prefix match, Dijkstra, TTL loops, token bucket, rolling window, DNS cache and poisoning, SYN backlog, scoring formulas, `--host` / `--port` parsing |
 | Component | World flows without sockets (`WorldHarness`): clean round, reroute, poisoned DNS, firewall breakage, flood defence |
 | Integration | Real sockets (`TestServer` and `HarnessClient`): join, role isolation, bad input, disconnects, a complete flooded round |
 | Scenario | `--simulate` fixtures: determinism (same seed, same fingerprint), balance (three defences, three clearly different scores), frame-size limit under a spoofed flood |
 
-## 18. Key design decisions
+## 19. Key design decisions
 
 | Decision | Reason |
 |---|---|
@@ -380,24 +427,24 @@ alerts, events and live scores.
 | Stateless firewall with an explicit return rule | Simple, and a real-world lesson |
 | Humans for every role, no bots | The project is about networking, not AI. Timing and balance come from rules. |
 | `IServerConnection` abstraction | Mock and TCP are interchangeable, so the UI was built before the server |
+| One shared `ConnectionOptions` | Both clients read the server address the same way, and it is testable without a UI |
 | Fixed topology with two routes to the server | The router always has a real choice when a link is degraded |
 | Seeded randomness | Reproducible games, bugs and balance checks |
 
-## 19. Known limitations
+## 20. Known limitations
 
 - One round per server run. Restart the server for another round.
 - No reconnect: a disconnected role is freed and the window must be reopened.
-- No authentication or encryption.
-- GUI and attacker terminal connect to `127.0.0.1:5000` (`--host` / `--port` are specified but not yet implemented).
+- No authentication or encryption: use trusted networks only.
 - One topology, one domain, one request per round.
 - A snapshot lists at most 200 packets, with the player's own request first.
 
-## 20. Where to read the code
+## 21. Where to read the code
 
 1. `CONTRACT.md`, then `Core/Messages/` and `Core/Model/`
 2. `Server/Net/` (sockets), then `Server/Sim/GameLoop.cs` and `World.cs`
 3. `Server/Sim/WorldBuilder.cs` (the cast), then a role such as `Roles/FirewallRole.cs`
 4. `Server/Engines/` (routing, firewall, security, scoring)
-5. `ClientCore/IServerConnection.cs`, `TcpConnection.cs`, `MockConnection.cs`
+5. `ClientCore/IServerConnection.cs`, `ConnectionOptions.cs`, `TcpConnection.cs`, `MockConnection.cs`
 6. `Client/ViewModels/RoleViewModel.cs`, `RoleWindow.axaml`, `Controls/TopologyCanvas.cs`
 7. `AttackerCli/Program.cs` and `CommandParser.cs`

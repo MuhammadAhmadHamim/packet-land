@@ -27,7 +27,7 @@ PacketLand is a **5-player, real-time network-strategy game** built for a Comput
 
 Routing, DNS caching and poisoning, the TCP handshake and SYN backlog, stateless firewall rules, rate limiting, TTL, and attack detection are all implemented and playable.
 
-Players connect to one **authoritative server** over **real TCP sockets**. The Internet itself is simulated inside the server.
+Players connect to one **authoritative server** over **real TCP sockets** on one PC or across several. The Internet itself is simulated inside the server.
 
 ---
 
@@ -35,11 +35,11 @@ Players connect to one **authoritative server** over **real TCP sockets**. The I
 
 | | Role | Plays as | Interface | Main decision |
 |:-:|---|---|---|---|
-| 🔵 | **Client** | The user's computer | GUI window | Start the request, retry after a failure |
-| 🟢 | **Router** | Router R1 | GUI window | Take links up or down, change link costs, so traffic avoids trouble |
-| 🟠 | **Firewall** | The firewall in front of the web server | GUI window | Allow, deny or rate-limit traffic without blocking real users |
-| 🟣 | **DNS** | The DNS server | GUI window | Flush a poisoned cache, trade speed for safety with validation |
-| 🔴 | **Attacker** | A hostile host | Terminal | SYN flood, poison DNS, degrade a link, without being detected |
+| 🟢 | **Client** | The user's computer | GUI window | Start the request, retry after a failure |
+| 🟡 | **Router** | Router R1 | GUI window | Take links up or down, change link costs, so traffic avoids trouble |
+| 🔴 | **Firewall** | The firewall in front of the web server | GUI window | Allow, deny or rate-limit traffic without blocking real users |
+| 🔵 | **DNS** | The DNS server | GUI window | Flush a poisoned cache, trade speed for safety with validation |
+| ⚫ | **Attacker** | A hostile host | Terminal | SYN flood, poison DNS, degrade a link, without being detected |
 
 A round ends the moment the client's request is **delivered**, or when it **fails** (see *How a Round Works* below).
 
@@ -80,10 +80,9 @@ Simplified view: the intermediate links are omitted. The attacker only has to br
 | Live score and a final score with a packet trace | ✅ Working |
 | Heartbeat, error display, disconnect handling | ✅ Working |
 | Headless deterministic simulation (`--simulate`) | ✅ Working |
+| Playing across several PCs (`--host`, `--port`, `--bind`) | Working |
 | Offline mode with recorded data (`--use-fixtures`) | ✅ Working |
 | Several rounds per server run | ⏳ Not in v1: restart the server |
-| Playing across several PCs | 🚧 Server side ready; clients need `--host` and `--port` flags (see *LAN Play*) |
-
 ---
 
 ## ◈ How a Round Works
@@ -142,11 +141,107 @@ dotnet run --project src/PacketLand.Client -- --roles Client,Router,Firewall,Dns
 dotnet run --project src/PacketLand.AttackerCli
 ```
 
-The server prints `PacketLand server listening on 127.0.0.1:5000 ...`.
+The server prints `PacketLand server listening on 127.0.0.1:5000 ...`. Each window shows
+`Server: 127.0.0.1:5000` in its side column.
 
 **Nothing starts until all five roles have joined** (four windows plus the attacker terminal). Then: Countdown (5 s), Running (up to 120 s), Ended.
 
 **One round per server run.** Press Ctrl+C in the server terminal and start it again to play another round, then reopen the clients.
+
+---
+
+### Launcher options
+
+| Windows | Linux / macOS | Meaning |
+|---|---|---|
+| *(none)* | *(none)* | One PC: server, four windows, attacker terminal |
+| `-Lan` | `--lan` | The server accepts other PCs (listens on all network interfaces) |
+| `-Join <ip>` | `--join <ip>` | This PC joins a server running elsewhere and starts no server |
+| `-Roles A,B` | `--roles A,B` | Which GUI windows to open on this PC. `-Roles ""` opens none |
+| `-NoAttacker` | `--no-attacker` | Do not open the attacker terminal on this PC |
+| `-Port N` | `--port N` | TCP port (default 5000) |
+| `-ServerOnly` | `--server-only` | Start only the server |
+| `-NoAutostart` | `--no-autostart` | The server waits for Enter before the countdown |
+
+---
+
+## Playing on several PCs (LAN)
+
+Each PC runs some of the roles. The server runs on one PC (the host), and every other PC connects to it by
+IP address. There are three requirements:
+
+1. **Every PC runs the same commit**, so the message formats match.
+2. **The network lets PCs talk to each other.** Many campus and dorm Wi-Fi networks block this
+   ("client isolation"). If the connection test below times out, use a phone hotspot, a small router
+   or an Ethernet switch.
+3. **The host allows the port in its firewall.**
+
+### Step 1: the host
+
+In an administrator PowerShell on the host PC, allow the port once:
+
+```powershell
+New-NetFirewallRule -DisplayName "PacketLand" -Direction Inbound -Protocol TCP -LocalPort 5000 -Action Allow -Profile Private
+```
+
+If your Wi-Fi is classified as a Public network, use `-Profile Any`. Remove the rule afterwards with
+`Remove-NetFirewallRule -DisplayName "PacketLand"`.
+
+Start the server so it accepts other PCs, and open this PC's own roles:
+
+```powershell
+scripts\launch.ps1 -Lan -Roles Client,Router -NoAttacker
+```
+
+The server prints the addresses other PCs should use:
+
+```text
+Other PCs can join with one of these (every PC must run the same commit):
+  --host 192.168.1.20 --port 5000    (Wi-Fi)
+```
+
+### Step 2: the other PCs
+
+Test the connection first. `TcpTestSucceeded : True` means the network and the firewall are fine:
+
+```powershell
+Test-NetConnection 192.168.1.20 -Port 5000
+```
+
+Then join with the roles that PC should play:
+
+```powershell
+scripts\launch.ps1 -Join 192.168.1.20 -Roles Firewall,Dns -NoAttacker     # a defender PC
+scripts\launch.ps1 -Join 192.168.1.20 -Roles ""                          # the attacker PC
+```
+
+Without the scripts, the same thing by hand:
+
+```powershell
+dotnet run --project src/PacketLand.Server -- --bind 0.0.0.0 --port 5000
+dotnet run --project src/PacketLand.Client -- --host 192.168.1.20 --port 5000 --roles Firewall,Dns
+dotnet run --project src/PacketLand.AttackerCli -- --host 192.168.1.20 --port 5000
+```
+
+### An example layout
+
+| PC | Runs |
+|---|---|
+| A (host) | Server, `--roles Client,Router` |
+| B | `--roles Firewall,Dns` |
+| C | The attacker terminal |
+
+Two PCs also work: the host runs everything except the attacker, and the second PC runs only the attacker.
+
+### Things to know
+
+- **Each role exactly once.** A second window asking for a taken role shows `! ROLE_TAKEN`.
+- The round starts when all five roles are present, no matter which PC they are on. The first PCs to join see `Waiting`.
+- On the host, `netstat -ano | findstr :5000` now lists the other PCs' addresses.
+- There is no reconnect. If a PC loses its network for 15 seconds its role is freed, and its windows must be reopened.
+- There is no login or encryption. Use a network you trust, and do not expose the port to the internet.
+- The server owns the only clock, so there is nothing to synchronise between PCs. Snapshots are a few KB at
+  10 per second, which any LAN handles.
 
 ---
 
@@ -168,14 +263,14 @@ Set the scene before the client starts its request, because the round ends as so
 
 ### Buttons
 
-- 🔵 **Client:** Send START_REQUEST, Retry (after a failed attempt).
-- 🟢 **Router:** Toggle L2 Up/Down, Toggle L2 Cost 1↔10.
-- 🟠 **Firewall:** Allowlist defence, Rate-limit SYN 20/s, Default Deny, Default Allow, Remove top rule, Remove rule by number. New rules always go on top of the list and are checked first.
-- 🟣 **DNS:** Flush cache, Toggle validation (on: poisoning is much harder, but answers take 0.5 s longer).
+- 🟢 **Client:** Send START_REQUEST, Retry (after a failed attempt).
+-  🟡 **Router:** Toggle L2 Up/Down, Toggle L2 Cost 1↔10.
+- 🔴 **Firewall:** Allowlist defence, Rate-limit SYN 20/s, Default Deny, Default Allow, Remove top rule, Remove rule by number. New rules always go on top of the list and are checked first.
+- 🔵 **DNS:** Flush cache, Toggle validation (on: poisoning is much harder, but answers take 0.5 s longer).
 
 Buttons are only enabled while the phase is **Running**.
 
-### 🔴 Attacker terminal commands
+### ⚫ Attacker terminal commands
 
 ```text
 help                                show available commands
@@ -211,6 +306,8 @@ The attacker only receives its own private feedback ("flood started", "you were 
 **GUI client**
 
 ```text
+--host 127.0.0.1                      the server's address (default 127.0.0.1)
+--port 5000                           the server's port (default 5000)
 --roles Client,Router,Firewall,Dns    which windows to open
 --use-fixtures                        replay recorded data instead of using TCP
 ```
@@ -218,10 +315,14 @@ The attacker only receives its own private feedback ("flood started", "you were 
 **Attacker terminal**
 
 ```text
+--host 127.0.0.1                      the server's address (default 127.0.0.1)
+--port 5000                           the server's port (default 5000)
 --use-fixtures                        replay recorded data instead of using TCP
 ```
 
-The GUI and the attacker terminal currently connect to `127.0.0.1:5000`. The contract specifies `--host` and `--port` for both, and they are not implemented yet (see *LAN Play*).
+`--host` and `--port` are read by the shared `ConnectionOptions` class, in both clients. Flag names are
+not case sensitive, and `--host=192.168.1.20` also works. A bad value (for example `--port abc`) prints an
+error and exits with code 2.
 
 </details>
 
@@ -277,18 +378,8 @@ dotnet test PacketLand.slnx
 |---|---|
 | `PacketLand.Core.Tests` | Message round-trips, framing, CIDR matching |
 | `PacketLand.Server.Tests` | Routing, firewall, DNS, TCP backlog, security, scoring, determinism, robustness, balance, full games over real sockets |
-| `PacketLand.ClientCore.Tests` | Mock and TCP connections |
+| `PacketLand.ClientCore.Tests` | Connection Options, Mock and TCP connections |
 | `PacketLand.AttackerCli.Tests` | Command parser |
-
-</details>
-
-<details>
-<summary><b>🌐 LAN play (several PCs)</b></summary>
-<br/>
-
-The server side is ready: start it with `--bind 0.0.0.0`, allow inbound TCP 5000 in the Windows firewall, and find its address with `ipconfig`. Every PC must run the same commit. The remaining work is client side: add `--host` and `--port` to the GUI client and to the attacker terminal, which are currently hardcoded. After that, each PC runs its own roles, for example `--host 192.168.1.20 --roles Firewall,Dns`.
-
-Many campus and dorm Wi-Fi networks block device-to-device traffic. If the connection test times out, use a phone hotspot or a small router. There is no login or encryption, so use trusted networks only.
 
 </details>
 
@@ -298,9 +389,14 @@ Many campus and dorm Wi-Fi networks block device-to-device traffic. If the conne
 
 | Problem | Fix |
 |---|---|
-| Windows show `Connecting…` forever | The server is not running. Start it first. |
-| Windows show `Disconnected` immediately | Wrong port, or the server stopped. |
-| The round never starts | A role is missing. You need four GUI windows plus the attacker terminal. |
+| Windows show `Connecting to ...` forever | The server is not running, or the address is wrong. Check the `Server:` line in the window. |
+| Windows show `Disconnected from ...` immediately | Wrong port, or the server stopped. |
+| `Could not stay connected to ...` | The window explains the likely causes: address, server not started, or a firewall. |
+| `Test-NetConnection` fails from another PC | The host was started without `-Lan` / `--bind 0.0.0.0`, the Windows firewall rule is missing (try `-Profile Any`), the IP is wrong, or the Wi-Fi blocks PC-to-PC traffic. Try a phone hotspot. |
+| `! ROLE_TAKEN` in a window | Another window or PC already holds that role. Give each role to exactly one PC. |
+| `Error: --port must be a number ...` and the program exits | Fix the flag. The error is printed in the terminal that started the program. |
+| `Only this PC can connect` in the server window | It was started with the default `--bind 127.0.0.1`. Use `-Lan` or `--bind 0.0.0.0`. |
+| The round never starts | A role is missing. You need four GUI windows plus the attacker terminal, on any PCs. |
 | Buttons are greyed out | The phase is not `Running` yet (or the round already ended). |
 | `ROUND_NOT_RUNNING` error | You acted during the countdown or after the round ended. |
 | You want another round | Restart the server and reopen the clients. |
@@ -348,7 +444,7 @@ PacketLand/
 - One round per server run, one topology, one domain (`example.com`).
 - No reconnect: a disconnected window must be reopened, and its role is freed after 15 s of silence.
 - No authentication or encryption.
-- Client `--host` / `--port` are not implemented yet.
+- IPv4 addresses only in the server's list of LAN addresses.
 
 ---
 

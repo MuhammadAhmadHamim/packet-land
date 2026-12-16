@@ -53,6 +53,7 @@
                         <TextBlock Text="{Binding Tick, StringFormat='Tick: {0}'}" />
                         <TextBlock Text="{Binding Score, StringFormat='Score (def / atk): {0}'}" />
                         <TextBlock Text="{Binding StatusLine}" Foreground="#4682B4" />
+                        <TextBlock Text="{Binding ServerAddress, StringFormat='Server: {0}'}" Foreground="Gray" />
 
                         <!-- Client -->
                         <StackPanel IsVisible="{Binding IsClient}" Spacing="4" Margin="0,8,0,0">
