@@ -80,7 +80,7 @@ Simplified view: the intermediate links are omitted. The attacker only has to br
 | Live score and a final score with a packet trace | ✅ Working |
 | Heartbeat, error display, disconnect handling | ✅ Working |
 | Headless deterministic simulation (`--simulate`) | ✅ Working |
-| Playing across several PCs (`--host`, `--port`, `--bind`) | Working |
+| Playing across several PCs (`--host`, `--port`, `--bind`) | ✅ Working |
 | Offline mode with recorded data (`--use-fixtures`) | ✅ Working |
 | Several rounds per server run | ⏳ Not in v1: restart the server |
 ---
